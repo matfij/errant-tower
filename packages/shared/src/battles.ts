@@ -11,6 +11,8 @@ export type GetBattleResponse = {
     logs: BattleLog[];
 };
 
+export type ActBattleResponse = GetBattleResponse;
+
 export type BattleCharacter = {
     name: string;
     imageUrl: string;

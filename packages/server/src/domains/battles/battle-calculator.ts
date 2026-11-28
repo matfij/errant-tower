@@ -1,9 +1,12 @@
 import { SkillGuid, type BattleCharacter, type BattleSkill } from "@errant/shared";
 
 import { HttpError } from "../../common/http/errors";
+import { UtilsService } from "../../common/utils-service";
 import { BattleEntity } from "./battle-entity";
 
 export class BattleCalculator {
+    private static readonly _damageVariation = 0.05;
+
     public static act(battle: BattleEntity, skillGuid: SkillGuid) {
         const user = battle.user;
         const enemy = battle.enemy;
@@ -25,7 +28,8 @@ export class BattleCalculator {
 
         user.initiative -= enemy.statistics.speed;
         battle.turnNumber += 1;
-        this.actSkill(user, enemy, skill);
+        const log = this.actSkill(user, enemy, skill);
+        battle.logs.push({ log, isUser: true });
 
         while (
             enemy.initiative > user.initiative &&
@@ -34,7 +38,8 @@ export class BattleCalculator {
         ) {
             enemy.initiative -= user.statistics.speed;
             battle.turnNumber += 1;
-            this.actSkill(enemy, user, enemy.skills[battle.enemySkillIndex]);
+            const log = this.actSkill(enemy, user, enemy.skills[battle.enemySkillIndex]);
+            battle.logs.push({ log, isUser: false });
             battle.enemySkillIndex += 1;
             if (battle.enemySkillIndex >= enemy.skills.length) {
                 battle.enemySkillIndex = 0;
@@ -43,7 +48,7 @@ export class BattleCalculator {
     }
 
     public static actSkill(actor: BattleCharacter, opponent: BattleCharacter, skill: BattleSkill) {
-        if (skill.targetSelf) {
+        if (skill.targetSelf && skill) {
             const heal =
                 skill.physicalAttackFactor * actor.statistics.physicalAttack +
                 skill.magicalAttackFactor * actor.statistics.magicalAttack;
@@ -52,16 +57,31 @@ export class BattleCalculator {
                 actor.statistics.maxHealthPoints,
                 actor.statistics.healthPoints + heal,
             );
+
+            return `<b>${actor.name}</b> uses ${skill.name} and restores ${heal} health.`;
         } else {
-            const baseDamage =
-                skill.physicalAttackFactor * actor.statistics.physicalAttack +
-                skill.magicalAttackFactor * actor.statistics.magicalAttack;
+            const baseDamages = Array.from({ length: skill.hitCount }).map(
+                () =>
+                    UtilsService.randVariation(this._damageVariation) *
+                    (skill.physicalAttackFactor * actor.statistics.physicalAttack +
+                        skill.magicalAttackFactor * actor.statistics.magicalAttack),
+            );
             const damageReduction =
                 skill.physicalDefenseFactor * opponent.statistics.physicalDefense +
                 skill.magicalDefenseFactor * opponent.statistics.magicalDefense;
 
-            const damage = baseDamage - damageReduction;
-            opponent.statistics.healthPoints = Math.max(0, opponent.statistics.healthPoints - damage);
+            const damages = baseDamages.map((baseDamage) => Math.max(0, baseDamage - damageReduction));
+
+            opponent.statistics.healthPoints = Math.max(
+                0,
+                opponent.statistics.healthPoints - damages.reduce((sum, damage) => sum + damage, 0),
+            );
+
+            return (
+                `<b>${actor.name}</b> uses ${skill.name}<br />` +
+                `with power ${baseDamages.map((damage) => `+${UtilsService.round(damage, 1)} `)}<br />` +
+                `and hits <b>${opponent.name}</b> for ${baseDamages.map((damage) => `-${UtilsService.round(damage, 1)} `)} damage.`
+            );
         }
     }
 }

@@ -44,12 +44,12 @@ const toBattleResponse = (battle: BattleEntity): GetBattleResponse => {
         isFinished: battle.isFinished,
         turnNumber: battle.turnNumber,
         user: toBattleCharacterResponse(battle.user),
-        enemy: toBattleCharacterResponse(battle.enemy),
+        enemy: toBattleCharacterResponse(battle.enemy, true),
         logs: battle.logs,
     };
 };
 
-const toBattleCharacterResponse = (character: BattleCharacter): BattleCharacter => {
+const toBattleCharacterResponse = (character: BattleCharacter, isEnemy?: boolean): BattleCharacter => {
     return {
         name: character.name,
         imageUrl: character.imageUrl,
@@ -58,6 +58,6 @@ const toBattleCharacterResponse = (character: BattleCharacter): BattleCharacter 
         statistics: character.statistics,
         initiative: character.initiative,
         statuses: character.statuses,
-        skills: character.skills,
+        skills: isEnemy ? [] : character.skills,
     };
 };

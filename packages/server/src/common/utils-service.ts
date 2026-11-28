@@ -26,6 +26,10 @@ export class UtilsService {
         return Math.random() * (max - min) + min;
     }
 
+    static randVariation(variation: number): number {
+        return this.randomInt(1 - variation, 1 + variation);
+    }
+
     static pickWeighted<TGuid>(items: { guid: TGuid; chance: number }[]): TGuid {
         const totalChance = items.reduce((total, item) => total + item.chance, 0);
         let targetChance = Math.random() * totalChance;
