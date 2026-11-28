@@ -1,6 +1,4 @@
-import type { BattleCharacter } from "@errant/shared";
-
-import { BattleLog } from "../../../../shared/src/battles";
+import type { BattleCharacter, BattleLog } from "@errant/shared";
 
 export type BattleEntity = {
     id: string;

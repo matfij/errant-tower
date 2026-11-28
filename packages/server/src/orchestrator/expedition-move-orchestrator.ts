@@ -1,8 +1,8 @@
 import { FloorTileType, MoveDirection, type ExpeditionSummary, type MoveResult } from "@errant/shared";
 
 import { HttpError } from "../common/http/errors.ts";
-import { transactional } from "../db/transaction-service.ts";
 import { UtilsService } from "../common/utils-service.ts";
+import { transactional } from "../db/transaction-service.ts";
 import type { BattleService } from "../domains/battles/battle-service.ts";
 import { getEnemy } from "../domains/enemies/enemy-registry.ts";
 import type { EquipmentService } from "../domains/equipment/equipment-service.ts";

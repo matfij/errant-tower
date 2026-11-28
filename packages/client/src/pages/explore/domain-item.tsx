@@ -37,9 +37,7 @@ export const DomainItem = (props: DomainItemProps) => {
         <div key={props.domain.domain} className={styles.domainItem}>
             <p className={styles.domainTitle}>{t(`explore.domains.${domainName}`)}</p>
             <hr className={styles.titleDivider} />
-            <p className={styles.domainDescription}>
-                {t(`explore.domains.${domainName}Description`)}
-            </p>
+            <p className={styles.domainDescription}>{t(`explore.domains.${domainName}Description`)}</p>
             <div className={styles.actionsWrapper}>
                 <div className={styles.levelWrapper}>
                     <p>{t("explore.expeditionLevel")}</p>

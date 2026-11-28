@@ -1,4 +1,10 @@
-import { type ClientSession, type Collection, type Filter, type OptionalUnlessRequiredId, type UpdateFilter } from "mongodb";
+import {
+    type ClientSession,
+    type Collection,
+    type Filter,
+    type OptionalUnlessRequiredId,
+    type UpdateFilter,
+} from "mongodb";
 
 import { TransactionService } from "./transaction-service.ts";
 

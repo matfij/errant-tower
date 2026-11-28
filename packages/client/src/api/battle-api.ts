@@ -1,6 +1,5 @@
-import type { GetBattleResponse } from "@errant/shared";
+import type { ActBattleResponse, BattleActRequest, GetBattleResponse } from "@errant/shared";
 
-import type { ActBattleResponse, BattleActRequest } from "../../../shared/src/battles";
 import { getJson, postJson } from "./api-utils";
 
 export const getBattleRequest = (): Promise<GetBattleResponse> => {

@@ -21,19 +21,5 @@
         "func-style": ["error", "expression", { "allowArrowFunctions": true }],
         "prefer-arrow-callback": "error"
     },
-    "overrides": [
-        {
-            "files": ["apps/**"],
-            "rules": {
-                "func-style": "off",
-                "prefer-arrow-callback": "off"
-            }
-        }
-    ],
-    "ignorePatterns": [
-        "apps/client/src/api/generated",
-        "packages/client/src/api-old/generated",
-        "apps/errant-tower-server",
-        "dist"
-    ]
+    "ignorePatterns": ["dist"]
 }

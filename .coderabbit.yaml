@@ -3,168 +3,136 @@ language: "en-US"
 early_access: true
 
 reviews:
-  profile: "assertive"
-  request_changes_workflow: true
-  high_level_summary: true
-  review_status: true
-  review_details: true
-  collapse_walkthrough: true
+    profile: "assertive"
+    request_changes_workflow: true
+    high_level_summary: true
+    review_status: true
+    review_details: true
+    collapse_walkthrough: true
 
-  pre_merge_checks:
-    docstrings:
-      mode: "off"
+    pre_merge_checks:
+        docstrings:
+            mode: "off"
 
-  auto_review:
-    enabled: true
-    drafts: false
-    base_branches: ["main", "develop"]
+    auto_review:
+        enabled: true
+        drafts: false
+        base_branches: ["main", "develop"]
 
-  path_instructions:
-    - path: "apps/*"
-      instructions: |
-        Project is in rapid development phase, API contract changes, DB Schema changes and temporary stubs are expected.
+    path_instructions:
+        - path: "packages/**"
+          instructions: |
+              Project is in rapid development phase; API contract changes, DB schema changes, and temporary stubs are expected.
 
-    - path: "apps/errant-tower-server/**/**.cs"
-      instructions: |
-        This is .NET 10.0 Controller-based API code following Domain-Driven Design patterns.
+              ## Review Exclusions (IMPORTANT)
+              - Do NOT flag hypothetical or speculative concurrency issues (e.g., theoretical race conditions, TOCTOU, concurrent request/tab interleaving, missing optimistic/distributed locking, or double-click/double-submit edge cases) unless there is a concrete, reproducible bug in the diff.
+              - Do NOT flag accessibility (a11y) issues (e.g., ARIA attributes, roles, keyboard navigation, focus traps, tabIndex, semantic button/div nitpicks, alt text, or contrast).
 
-        ## Architecture
-        - Enforce Domain-Driven Design structure: Entity → Repository → Service (with optional Validator) → Orchestrator
-        - Orchestrator is the main entrypoint which controls downstream services
-        - All layers must be loosely coupled based on Interfaces
-        - Validators must separate async DB checks from sync business rules
-        - Data is not exchanged between services, everything is managed by the Orchestrator
-        - Promote Locality of Behavior, simple abstractions and uni-directional data flow
-        - All Repositories and Services must be registered in Program.cs, Repositories are singletons, Services are scoped
-        - Controllers are mapped automatically by the application
-        - Mongo client is registered as singleton for efficient resource sharing and thread safety
-        - ResendClient is registered as transient using IHttpClientFactory. HTTP connection pooling is handled by the underlying HttpMessageHandler pool.
-        - Repositories expose persistence operations only and must not contain business logic.
-        - Services contain business rules and orchestration within a single domain.
-        - Services must not contain HTTP-specific concerns.
+              ## Monorepo & Shared Contracts
+              - Cross-package DTOs, types, and enums belong in `packages/shared/src/` (re-exported from `packages/shared/src/index.ts`) and should be imported via `@errant/shared`, never via relative paths across packages.
+              - Code formatting and linting are enforced by `oxfmt` and `oxlint` (arrow function expressions, strict equality, curly braces).
 
-        ## Orchestrator
-        - Manages all user requests
-        - Consists of Controllers that define routes and Services that delegate business logic
-        - Controllers must be decorated with "[ApiController]" and define a meaningful base route "[Route("auth")]"
-        - Each endpoint is an async Task decorated with route declaration "[HttpPost("sign-up/complete")]", generator-friendly name "[EndpointName("completeSignUp")]" and response "[ProducesResponseType(typeof(CompleteSignUpResponse), StatusCodes.Status200OK)]"
-        - Endpoint contain no logic and delegates execution to a corresponding Service method
-        - Controller is also responsible for managing authentication, authorization and setting sessions
+        - path: "packages/server/src/**/*.ts"
+          instructions: |
+              This is a TypeScript (ESM) Fastify 5 backend with MongoDB 7 and Zod 3 following Domain-Driven Design patterns.
 
-        ## Domain & Data
-        - Repository constructors must receive IMongoDatabase via DI
-        - Indexes should be created during application startup through MongoDbIndexService.
-        - Repositories must not create indexes in constructors.
-        - Ensure proper validation in Validators (or Services if validation is simple) before DB operations
-        - Timestamps must be long (Unix timestamp milliseconds)
-        - Entity IDs must be string type
+              ## Architecture
+              - Enforce layered DDD flow: Routes / Hub (`src/orchestrator/*-routes.ts`, `expedition-hub.ts`) -> Orchestrator (`src/orchestrator/*-orchestrator.ts`) -> Domain Service (`src/domains/<domain>/*-service.ts`) -> Repository / Registry (`src/domains/<domain>/*-repository.ts`, `*-registry.ts`).
+              - Orchestrators coordinate cross-domain workflows; domain services must not exchange data directly with each other.
+              - Promote Locality of Behavior, simple abstractions, and unidirectional data flow.
+              - Repositories expose persistence operations only and must not contain business logic.
+              - Domain services contain single-domain business rules and must not contain HTTP-specific concerns.
+              - Static game definitions live in `src/domains/<domain>/data/` and are accessed through registries.
 
-        ## Security
-        - Authentication cookie creation and destruction is managed by AuthController.
-        - Authenticated user access is available throughout the application via HttpContext.User.
-        - Each Service is responsible for correct ownership handling (user.id == resource.userId)
+              ## Routes, Hubs & Wiring
+              - Routes and hubs are registered in `buildApp` (`src/app.ts`) using manual constructor DI.
+              - Route handlers authenticate via `AuthSessionService.requireUser(request, reply)`, parse/validate request bodies with Zod via `RequestBodyService.parse`, delegate to an orchestrator, and map entities to `@errant/shared` response DTOs.
+              - Keep business logic out of route handlers.
 
-        ## Error handling
-        - Logic errors must not crush the application
-        - Errors must be logged for debugging
-        - Errors must be mapped to "ApiException" with translation string before returned from the consumer
+              ## Persistence & Transactions
+              - Repositories extend `MongoRepository<T>` (`src/db/mongo-repository.ts`).
+              - Collections and MongoDB indexes are initialized at startup in `MongoConnector.connect` (`src/db/mongo-connector.ts`), never inside repository constructors.
+              - Multi-collection writes in orchestrators should use `@transactional` (or `TransactionService.run`) from `src/db/transaction-service.ts`.
+              - Entity IDs must be `string` (`MongoRepository` maps `id` <-> `_id`); timestamps must be Unix epoch milliseconds (`number`).
 
-        ## C# Conventions
-        - Use primary constructors for DI (C# 12)
-        - Use required keyword for required properties in DTOs/records
-        - Prefer record for DTOs and domain events
-        - Use init for immutable properties
-        - Verify nullable reference types are properly annotated
-        - Ensure async methods return Task or Task<T>
-        - Verify proper null handling with nullable reference types
-        - Access authenticated user IDs through a ClaimsPrincipal extension method (GetUserId) instead of directly querying claims.
+              ## Security & Error Handling
+              - Session cookies are managed by `AuthCookieService` / `AuthSessionService`.
+              - Non-safe HTTP methods are protected by `MutationGuardService` (`X-Errant-Request: 1` + `application/json`).
+              - Domain services must enforce resource ownership (`userId`).
+              - Map expected domain/validation errors to `HttpError` with an i18n translation key (e.g., `errors.notInBattle`). Unexpected errors are logged via `LogService`.
+              - Relative imports must include the `.ts` extension.
 
-    - path: "**/client/src/**/*.{ts,tsx}"
-      instructions: |
-        This is a React web application with TypeScript strict mode.
+        - path: "packages/client/src/**/*.{ts,tsx}"
+          instructions: |
+              This is a React 19 + Vite 8 web application with TypeScript strict mode, React Router 7, Zustand 5, SCSS Modules, and i18next.
 
-        ## React
-        - Enforce proper React hooks usage (no conditional hooks, correct dependency arrays)
-        - Heavy logic must be in custom hooks or services, not inside components
-        - Flag excessive inline object/function creation in JSX that causes unnecessary re-renders
-        - Verify proper cleanup in useEffect hooks (return cleanup function for subscriptions/timers)
-        - Check for missing dependencies in useEffect/useCallback/useMemo
-        - Flag heavy computations in render — should use useMemo
-        - Check for memory leaks (unsubscribed listeners, timers, AbortController missing)
-        - Verify proper handling of async operations (loading, error, success states)
+              ## Review Exclusions
+              - Do NOT flag accessibility (a11y) issues (ARIA attributes, keyboard handlers, semantic HTML, focus management, alt text).
+              - Do NOT flag hypothetical concurrency/race-condition issues (e.g., AbortController on every fetch, stale-closure/double-click edge cases) unless causing a concrete bug.
 
-        ## State Management
-        - Check for proper TypeScript typing of store state and actions
-        - Ensure stores are not directly mutated (use Zustand patterns)
-        - Verify selectors are used to avoid unnecessary re-renders
+              ## React
+              - Enforce `react/rules-of-hooks` (no conditional hooks). Note that `react/exhaustive-deps` and `react/set-state-in-effect` are intentionally relaxed in `.oxlintrc.json`.
+              - Keep heavy logic in utility modules (`*-utils.ts`) or hooks rather than bloating components.
+              - Verify proper cleanup in `useEffect` for subscriptions, WebSockets, and timers.
 
-        ## API Layer
-        - API calls must be abstracted in common/api/ client classes
-        - Clients must extend ApiClient base class
-        - API hooks should be in api-hooks.ts following React hooks pattern
-        - Verify proper error handling with ApiError class
-        - Check for proper loading and error states in components
-        - Ensure Authorization header uses token from user store
-        - API types must be defined in common/api/api-definitions.ts
+              ## State Management
+              - Global state uses Zustand (`src/common/state/`). Ensure proper TypeScript typing, no direct state mutation, and selector usage to avoid unnecessary re-renders.
 
-        ## Routing
-        - Verify React Router conventions (route definitions in src/routes/ or src/app-component/)
-        - Protected routes must use an auth guard component or wrapper
-        - Check proper typing of route params (useParams, useSearchParams)
-        - Verify navigation uses useNavigate — no direct window.location manipulation
+              ## API Layer
+              - HTTP calls must live in `src/api/*-api.ts` using `getJson` / `postJson` from `src/api/api-utils.ts` and be consumed via `useApiRequest` (do not suggest TanStack Query).
+              - Auth uses HTTP-only cookies (`credentials: "include"`) and `X-Errant-Request: 1` handled centrally in `src/api/api-utils.ts`.
+              - Request/response DTOs must be imported from `@errant/shared`.
+              - Surface API errors via `AppError` using `ApiError[]` translation keys.
 
-        ## Styling
-        - Styles must use theme from common/theme.ts (no hardcoded colors, spacing, or border radii)
-        - No hardcoded color values in component files — use theme tokens or CSS variables
-        - Check for duplicated style definitions that should be reusable
+              ## Routing
+              - Routes are declared in `src/app-component.tsx` using `routes` constants from `src/common/config.ts`.
+              - Authenticated routes must be wrapped in `ProtectedRoute`.
+              - Use `useNavigate` for navigation — no direct `window.location` manipulation.
 
-        ## Internationalization
-        - Translation keys must use dot notation (e.g., errors.unknown)
-        - Verify useTranslation() hook is used, not direct t() calls
-        - Check that translation keys exist in en.json
-        - Flag hardcoded user-facing strings
+              ## Styling & Internationalization
+              - Use SCSS Modules (`*.module.scss`) with tokens from `src/common/styles/variables.scss` / `mixins.scss` or `src/common/theme.ts`; avoid hardcoded hex colors.
+              - Use `useTranslation()` with dot-notation keys backed by `public/locales/en.json`; flag hardcoded user-facing strings.
 
-        ## TypeScript
-        - Enforce TypeScript strict mode compliance
-        - Use TypeScript interfaces for data structures
-        - Verify proper typing of props, state, and function parameters
-        - Flag any usage (should be typed properly)
-        - Confirm unknown usage is intentional
-        - Check for proper null/undefined handling
+              ## TypeScript & Architecture
+              - Enforce TypeScript strict mode; flag `any` usage and confirm `unknown` is intentional.
+              - Ensure no feature-specific code leaks into `src/common/`; shared components must remain reusable.
+              - Config values belong in `src/common/config.ts`.
 
-        ## Architecture
-        - Ensure no feature-specific code leaks into common/
-        - Components must be truly reusable (no feature coupling)
-        - Utilities should be pure functions where possible
-        - Theme must be the single source of truth for styling values
-        - Config values must be defined as const in config.ts
+        - path: "packages/shared/src/**/*.ts"
+          instructions: |
+              Shared TypeScript contracts (request/response DTOs, domain types, and enums) consumed by both `@errant/server` and `@errant/client-ts`.
+              - Keep this package free of server- or client-specific runtime dependencies.
+              - Ensure all public types and enums are re-exported from `packages/shared/src/index.ts`.
 
-  finishing_touches:
-    docstrings:
-      enabled: false
+    finishing_touches:
+        docstrings:
+            enabled: false
 
-  tools:
-    markdownlint:
-      enabled: true
+    tools:
+        markdownlint:
+            enabled: true
 
-    languagetool:
-      enabled: true
-      level: "picky"
+        languagetool:
+            enabled: true
+            level: "picky"
 
-    shellcheck:
-      enabled: true
+        shellcheck:
+            enabled: true
 
-    yamllint:
-      enabled: true
+        yamllint:
+            enabled: true
 
-    hadolint:
-      enabled: true
+        hadolint:
+            enabled: true
 
-    eslint:
-      enabled: true
+        oxc:
+            enabled: true
 
-    biome:
-      enabled: true
+        eslint:
+            enabled: false
+
+        biome:
+            enabled: false
 
 chat:
-  auto_reply: true
+    auto_reply: true

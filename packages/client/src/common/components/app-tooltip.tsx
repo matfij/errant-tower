@@ -47,7 +47,11 @@ export const AppTooltip = ({ content, children, isHidden }: AppTooltipProps) => 
             : preferredY > maxY && cursorY - tooltipHeight - OFFSET_Y >= minY;
 
         const x = shouldFlipX ? (flipX ? cursorX + OFFSET_X : cursorX - tooltipWidth - OFFSET_X) : preferredX;
-        const y = shouldFlipY ? (flipY ? cursorY + OFFSET_Y : cursorY - tooltipHeight - OFFSET_Y) : preferredY;
+        const y = shouldFlipY
+            ? flipY
+                ? cursorY + OFFSET_Y
+                : cursorY - tooltipHeight - OFFSET_Y
+            : preferredY;
 
         const clampedX = Math.max(minX, Math.min(x, maxX));
         const clampedY = Math.max(minY, Math.min(y, maxY));
