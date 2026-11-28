@@ -1,8 +1,9 @@
+import type { SkillGuid } from "@errant/shared";
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 
 import { useApiRequest } from "../../api/api-utils";
-import { getBattleRequest } from "../../api/battle-api";
+import { actBattleRequest, getBattleRequest } from "../../api/battle-api";
 import { AppError } from "../../common/components/app-error";
 import { AppProgress } from "../../common/components/app-progress";
 import { routes } from "../../common/config";
@@ -12,13 +13,12 @@ import styles from "./battle-page.module.scss";
 
 export const BattlePage = () => {
     const getBattle = useApiRequest(getBattleRequest);
+    const actBattle = useApiRequest(actBattleRequest);
     const navigate = useNavigate();
 
-    // temporary
-    const logs = ["user deal 34 damage", "enemy deal 55 damage"];
-
-    const user = getBattle.data?.user;
-    const enemy = getBattle.data?.enemy;
+    const user = actBattle.data?.user ?? getBattle.data?.user;
+    const enemy = actBattle.data?.enemy ?? getBattle.data?.enemy;
+    const logs = actBattle.data?.logs ?? getBattle.data?.logs ?? [];
     const notInBattle = getBattle.errors?.some((error) => error.key === "errors.notInBattle") ?? false;
 
     useEffect(() => {
@@ -30,6 +30,10 @@ export const BattlePage = () => {
             navigate(routes.expedition);
         }
     }, [notInBattle]);
+
+    const onAct = async (skillGuid: SkillGuid) => {
+        await actBattle.call({ skillGuid });
+    };
 
     if (getBattle.errors && getBattle.errors.length > 0 && getBattle.data === null && !notInBattle) {
         return <AppError errors={getBattle.errors} />;
@@ -65,8 +69,8 @@ export const BattlePage = () => {
 
                 <div className={styles.logsWrapper}>
                     {logs.map((log) => (
-                        <div key={log} className={styles.logItem}>
-                            {log}
+                        <div key={log.log} className={styles.logItem}>
+                            <span dangerouslySetInnerHTML={{ __html: log.log }} />
                         </div>
                     ))}
                 </div>
@@ -83,7 +87,7 @@ export const BattlePage = () => {
                 </div>
             </div>
 
-            {getBattle.data?.skills && <BattleSkills skills={getBattle.data?.skills} />}
+            <BattleSkills skills={user.skills ?? []} onAct={onAct} />
         </div>
     );
 };
