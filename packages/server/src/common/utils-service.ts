@@ -27,7 +27,7 @@ export class UtilsService {
     }
 
     static randVariation(variation: number): number {
-        return this.randomInt(1 - variation, 1 + variation);
+        return this.randomFloat(1 - variation, 1 + variation);
     }
 
     static pickWeighted<TGuid>(items: { guid: TGuid; chance: number }[]): TGuid {
