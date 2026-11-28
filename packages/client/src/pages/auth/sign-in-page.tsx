@@ -2,8 +2,8 @@ import { useEffect, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 
-import { completeSignInRequest, startSignInRequest } from "../../api/auth-api";
 import { useApiRequest } from "../../api/api-utils";
+import { completeSignInRequest, startSignInRequest } from "../../api/auth-api";
 import { routes } from "../../common/config";
 import { useUserStore } from "../../common/state/user-store";
 import { validateAuthCode, validateEmail } from "./auth-utils";

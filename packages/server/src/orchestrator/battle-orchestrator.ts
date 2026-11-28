@@ -1,4 +1,5 @@
-import { BattleActRequest } from "../../../shared/src/battles.ts";
+import type { BattleActRequest } from "@errant/shared";
+
 import type { BattleEntity } from "../domains/battles/battle-entity.ts";
 import { BattleService } from "../domains/battles/battle-service.ts";
 

@@ -21,10 +21,7 @@ export const AppProgress = (props: AppProgressProps) => {
             aria-valuenow={clampedValue}
         >
             <div className={styles.track}>
-                <div
-                    className={`${styles.fill} ${styles[props.tone]}`}
-                    style={{ width: `${percentage}%` }}
-                />
+                <div className={`${styles.fill} ${styles[props.tone]}`} style={{ width: `${percentage}%` }} />
                 <div className={styles.values}>{formattedValue}</div>
             </div>
         </div>

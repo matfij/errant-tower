@@ -15,16 +15,10 @@ export const AuthPage = () => {
                 <img src="./images/brand/title.png" className={styles.titleImage} />
                 <p className={styles.teaserLabel}>{t("root.description")}</p>
                 <div className={styles.actionsWrapper}>
-                    <button
-                        onClick={() => navigate(routes.signIn)}
-                        className={styles.teaserSignInButton}
-                    >
+                    <button onClick={() => navigate(routes.signIn)} className={styles.teaserSignInButton}>
                         {t("auth.signIn")}
                     </button>
-                    <button
-                        onClick={() => navigate(routes.signUp)}
-                        className={styles.teaserSignUpButton}
-                    >
+                    <button onClick={() => navigate(routes.signUp)} className={styles.teaserSignUpButton}>
                         {t("auth.signUp")}
                     </button>
                 </div>
