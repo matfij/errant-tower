@@ -1,10 +1,10 @@
 import { SkillGuid, type BattleCharacter, type BattleSkill } from "@errant/shared";
 
-import { HttpError } from "../../common/http/errors";
-import { UtilsService } from "../../common/utils-service";
-import { getEnemy } from "../enemies/enemy-registry";
-import { getItem } from "../items/item-registry";
-import { BattleEntity } from "./battle-entity";
+import { HttpError } from "../../common/http/errors.ts";
+import { UtilsService } from "../../common/utils-service.ts";
+import { getEnemy } from "../enemies/enemy-registry.ts";
+import { getItem } from "../items/item-registry.ts";
+import type { BattleEntity } from "./battle-entity.ts";
 
 export class BattleCalculator {
     private static readonly _damageVariation = 0.05;

@@ -23,6 +23,7 @@ Keep feature-specific logic out of `src/common/`. Shared components must remain 
 
 - **State**: Global client state uses Zustand (`src/common/state/user-store.ts`). Never mutate store state directly; read state via selectors.
 - **Routing**: Routes are declared in `src/app-component.tsx` using constants from `routes` (`src/common/config.ts`). Authenticated routes are wrapped in `ProtectedRoute`. Navigate with `useNavigate()` rather than mutating `window.location`.
+- **Gameplay route transitions**: `/explore`, `/expedition`, and `/battle` redirect based on server state (`battleId !== null` → `/battle`, `errors.notInBattle` → `/expedition`, `errors.expeditionNotStarted` → `/explore`).
 - **Styling**: Use SCSS Modules (`*.module.scss`) with shared tokens from `src/common/styles/variables.scss` and `mixins.scss`, or JS tokens from `src/common/theme.ts`. Avoid hardcoded hex colors in components.
 - **i18n**: Use `useTranslation()` from `react-i18next` with dot-notation keys (e.g., `errors.unknown`) backed by `public/locales/en.json`. Avoid hardcoded user-facing copy.
 - **Linter notes**: `oxlint` enforces `react/rules-of-hooks` (`react/exhaustive-deps` and `react/set-state-in-effect` are intentionally allowed).

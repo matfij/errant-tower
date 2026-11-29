@@ -1,9 +1,16 @@
-import { FloorTileType, MoveDirection, type ExpeditionSummary, type MoveResult } from "@errant/shared";
+import {
+    FloorTileType,
+    MoveDirection,
+    type BattleSkill,
+    type BattleStatistics,
+    type MoveResult,
+} from "@errant/shared";
 
 import { HttpError } from "../common/http/errors.ts";
 import { UtilsService } from "../common/utils-service.ts";
 import { transactional } from "../db/transaction-service.ts";
 import type { BattleService } from "../domains/battles/battle-service.ts";
+import type { Enemy } from "../domains/enemies/enemy-definition.ts";
 import { getEnemy } from "../domains/enemies/enemy-registry.ts";
 import type { EquipmentService } from "../domains/equipment/equipment-service.ts";
 import type { ExpeditionEntity } from "../domains/expedition/expedition-entity.ts";
@@ -15,7 +22,6 @@ import type { StatisticsService } from "../domains/statistics/statistics-service
 
 export class ExpeditionMoveOrchestrator {
     private readonly moveSpeed = 10;
-    private readonly failedItemChance = 0.6;
 
     private readonly expeditionSessionManager: ExpeditionSessionManager;
     private readonly expeditionService: ExpeditionService;
@@ -112,7 +118,7 @@ export class ExpeditionMoveOrchestrator {
                 expedition.initiative -= 1;
                 const battleId = await this.checkBattle(expedition);
                 if (battleId !== null) {
-                    expedition.battleId = battleId;
+                    this.expeditionSessionManager.remove(expedition.userId);
                 }
                 break;
             }
@@ -149,42 +155,22 @@ export class ExpeditionMoveOrchestrator {
         };
     }
 
+    @transactional
     private async finish(
         isSuccess: boolean,
         hasFinished: boolean,
         expedition: ExpeditionEntity,
     ): Promise<MoveResult> {
-        const gainedSilver = isSuccess
-            ? expedition.gainedSilver
-            : Math.floor(UtilsService.randomFloat(0.5, 0.75) * expedition.gainedSilver);
-        const gainedItems = isSuccess
-            ? expedition.gainedItems
-            : expedition.gainedItems.filter(() => UtilsService.checkChance(this.failedItemChance));
-        const gainedAttributePoints = Math.floor(
-            UtilsService.randomFloat(isSuccess ? 0.5 : 0.3, isSuccess ? 0.7 : 0.4) * expedition.adrenaline,
-        );
-        const gainedSkillPoints = Math.floor(
-            UtilsService.randomFloat(isSuccess ? 0.3 : 0.2, isSuccess ? 0.5 : 0.3) * expedition.adrenaline,
-        );
-        const summary: ExpeditionSummary = {
+        const summary = await this.expeditionService.finishExpedition(
+            expedition.userId,
             isSuccess,
             hasFinished,
-            gainedSilver,
-            gainedItems: gainedItems.map((item) => ({
-                itemGuid: item.itemGuid,
-                quantity: item.quantity,
-            })),
-            gainedAttributePoints,
-            gainedSkillPoints,
-        };
-
-        await this.storeFinish(
+        );
+        await this.equipmentService.awardItems(expedition.userId, summary.gainedSilver, summary.gainedItems);
+        await this.statisticsService.awardPoints(
             expedition.userId,
-            hasFinished,
-            gainedSilver,
-            gainedItems,
-            gainedAttributePoints,
-            gainedSkillPoints,
+            summary.gainedAttributePoints,
+            summary.gainedSkillPoints,
         );
         this.expeditionSessionManager.remove(expedition.userId);
 
@@ -197,29 +183,26 @@ export class ExpeditionMoveOrchestrator {
         };
     }
 
-    @transactional
-    private async storeFinish(
-        userId: string,
-        hasFinished: boolean,
-        gainedSilver: number,
-        gainedItems: ExpeditionEntity["gainedItems"],
-        gainedAttributePoints: number,
-        gainedSkillPoints: number,
-    ): Promise<void> {
-        await this.expeditionService.finishExpedition(userId, hasFinished);
-        await this.equipmentService.awardItems(userId, gainedSilver, gainedItems);
-        await this.statisticsService.awardPoints(userId, gainedAttributePoints, gainedSkillPoints);
-    }
-
     private async checkBattle(expedition: ExpeditionEntity): Promise<string | null> {
         const floor = getFloor(expedition.currentFloor);
         if (!UtilsService.checkChance(floor.battleChance)) {
             return null;
         }
-        const equipment = await this.equipmentService.getEquipmentList(expedition.userId);
-        const statistics = await this.statisticsService.getUserBattleStatistics(expedition.userId, equipment);
+        if (expedition.statistics === null) {
+            throw new HttpError("errors.expeditionNotStarted");
+        }
         const skills = await this.skillsService.getActiveSkills(expedition.userId);
         const enemy = getEnemy(UtilsService.pickWeighted(floor.enemies));
+        return this.startBattle(expedition, expedition.statistics, skills, enemy);
+    }
+
+    @transactional
+    private async startBattle(
+        expedition: ExpeditionEntity,
+        statistics: BattleStatistics,
+        skills: BattleSkill[],
+        enemy: Enemy,
+    ): Promise<string> {
         const battle = await this.battleService.start(
             expedition.userId,
             expedition.username,
@@ -227,6 +210,14 @@ export class ExpeditionMoveOrchestrator {
             skills,
             enemy,
         );
+        const previousBattleId = expedition.battleId;
+        expedition.battleId = battle.id;
+        try {
+            await this.expeditionSessionManager.persist(expedition.userId);
+        } catch (error: unknown) {
+            expedition.battleId = previousBattleId;
+            throw error;
+        }
         return battle.id;
     }
 }

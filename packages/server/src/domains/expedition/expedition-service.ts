@@ -3,7 +3,9 @@ import {
     FloorGuid,
     FloorTileType,
     type BattleStatistics,
+    type BattleSummary,
     type DomainFloors,
+    type ExpeditionSummary,
     type FloorTeaser,
     type FloorTile,
     type GetExpeditionResponse,
@@ -14,18 +16,31 @@ import { UtilsService } from "../../common/utils-service.ts";
 import { readFloorTiles } from "../floors/data/floor-tiles.ts";
 import type { Floor } from "../floors/floor-definition.ts";
 import { getAllFloors, getFloor } from "../floors/floor-registry.ts";
+import { getItem } from "../items/item-registry.ts";
 import type { ExpeditionEntity, FloorTileInfo } from "./expedition-entity.ts";
 import type { ExpeditionRepository } from "./expedition-repository.ts";
+import type { ExpeditionSessionManager } from "./expedition-session.ts";
 
 export class ExpeditionService {
     private readonly initialStamina = 3;
     private readonly baseInitiative = 200;
     private readonly baseAdrenaline = 0;
+    private readonly failedItemChance = 0.6;
+    private readonly statisticPrecision = 3;
 
     private readonly expeditionRepository: ExpeditionRepository;
+    private readonly expeditionSessionManager: ExpeditionSessionManager;
 
-    constructor(expeditionRepository: ExpeditionRepository) {
+    constructor(
+        expeditionRepository: ExpeditionRepository,
+        expeditionSessionManager: ExpeditionSessionManager,
+    ) {
         this.expeditionRepository = expeditionRepository;
+        this.expeditionSessionManager = expeditionSessionManager;
+    }
+
+    evictSession(userId: string): void {
+        this.expeditionSessionManager.remove(userId);
     }
 
     async createInitial(userId: string, username: string): Promise<void> {
@@ -125,10 +140,11 @@ export class ExpeditionService {
             statistics: expedition.statistics,
             floorTiles: expedition.floorTiles,
         });
+        this.expeditionSessionManager.remove(userId);
     }
 
     async getExpedition(userId: string): Promise<GetExpeditionResponse> {
-        const expedition = await this.readExpedition(userId);
+        const expedition = this.expeditionSessionManager.peek(userId) ?? (await this.readExpedition(userId));
         if (!expedition.isOngoing || expedition.statistics === null) {
             throw new HttpError("errors.expeditionNotStarted");
         }
@@ -151,23 +167,111 @@ export class ExpeditionService {
         };
     }
 
-    async finishExpedition(userId: string, isSuccess: boolean): Promise<void> {
-        const expedition = await this.readExpedition(userId);
+    async completeBattle(
+        userId: string,
+        summary: BattleSummary,
+        userStatistics: BattleStatistics,
+    ): Promise<void> {
+        const expedition = this.expeditionSessionManager.peek(userId) ?? (await this.readExpedition(userId));
+        if (!expedition.isOngoing || expedition.statistics === null) {
+            throw new HttpError("errors.expeditionNotStarted");
+        }
+        if (expedition.battleId === null) {
+            throw new HttpError("errors.notInBattle");
+        }
+
+        const adrenaline = expedition.adrenaline + summary.adrenaline;
+        const gainedItems = expedition.gainedItems.map((item) => ({ ...item }));
+        for (const itemGuid of summary.items) {
+            const existing = getItem(itemGuid).isStackable
+                ? (gainedItems.find((item) => item.itemGuid === itemGuid) ?? null)
+                : null;
+            if (existing !== null) {
+                existing.quantity += 1;
+            } else {
+                gainedItems.push({ itemGuid, quantity: 1 });
+            }
+        }
+        const statistics = this.mergeBattleStatistics(expedition.statistics, userStatistics);
+
+        await this.expeditionRepository.update(expedition.id, {
+            adrenaline,
+            gainedItems,
+            battleId: null,
+            statistics,
+        });
+    }
+
+    async finishExpedition(
+        userId: string,
+        isSuccess: boolean,
+        hasFinished: boolean,
+        userStatistics?: BattleStatistics,
+    ): Promise<ExpeditionSummary> {
+        const expedition = this.expeditionSessionManager.peek(userId) ?? (await this.readExpedition(userId));
         if (!expedition.isOngoing) {
             throw new HttpError("errors.expeditionNotStarted");
         }
 
-        const advanceFloor = isSuccess && expedition.currentFloor === expedition.unlockedFloor;
-        await this.expeditionRepository.update(
-            expedition.id,
-            advanceFloor
+        const gainedSilver = isSuccess
+            ? expedition.gainedSilver
+            : Math.floor(UtilsService.randomFloat(0.5, 0.75) * expedition.gainedSilver);
+        const gainedItems = (
+            isSuccess
+                ? expedition.gainedItems
+                : expedition.gainedItems.filter(() => UtilsService.checkChance(this.failedItemChance))
+        ).map((item) => ({
+            itemGuid: item.itemGuid,
+            quantity: item.quantity,
+        }));
+        const gainedAttributePoints = Math.floor(
+            UtilsService.randomFloat(isSuccess ? 0.5 : 0.3, isSuccess ? 0.7 : 0.4) * expedition.adrenaline,
+        );
+        const gainedSkillPoints = Math.floor(
+            UtilsService.randomFloat(isSuccess ? 0.3 : 0.2, isSuccess ? 0.5 : 0.3) * expedition.adrenaline,
+        );
+        const statistics =
+            expedition.statistics !== null && userStatistics !== undefined
+                ? this.mergeBattleStatistics(expedition.statistics, userStatistics)
+                : expedition.statistics;
+
+        const advanceFloor = hasFinished && expedition.currentFloor === expedition.unlockedFloor;
+        await this.expeditionRepository.update(expedition.id, {
+            isOngoing: false,
+            battleId: null,
+            x: expedition.x,
+            y: expedition.y,
+            initiative: expedition.initiative,
+            adrenaline: expedition.adrenaline,
+            gainedSilver: expedition.gainedSilver,
+            gainedItems: expedition.gainedItems,
+            statistics,
+            floorTiles: expedition.floorTiles,
+            ...(advanceFloor
                 ? {
-                      isOngoing: false,
                       unlockedFloor: this.getNextUnlockedFloor(expedition.unlockedFloor),
                       unlockedDomain: getFloor(expedition.currentFloor).domain,
                   }
-                : { isOngoing: false },
-        );
+                : {}),
+        });
+
+        return {
+            isSuccess,
+            hasFinished,
+            gainedSilver,
+            gainedItems,
+            gainedAttributePoints,
+            gainedSkillPoints,
+        };
+    }
+
+    private mergeBattleStatistics(current: BattleStatistics, updated: BattleStatistics): BattleStatistics {
+        return {
+            ...current,
+            healthPoints: UtilsService.round(updated.healthPoints, this.statisticPrecision),
+            manaPoints: UtilsService.round(updated.manaPoints, this.statisticPrecision),
+            energyPoints: UtilsService.round(updated.energyPoints, this.statisticPrecision),
+        };
     }
 
     private getNextUnlockedFloor(current: FloorGuid): FloorGuid {

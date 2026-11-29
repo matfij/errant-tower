@@ -1,44 +1,59 @@
 import type { BattleActRequest } from "@errant/shared";
 
+import { transactional } from "../db/transaction-service.ts";
 import type { BattleEntity } from "../domains/battles/battle-entity.ts";
 import { BattleService } from "../domains/battles/battle-service.ts";
-import { ExpeditionSessionManager } from "../domains/expedition/expedition-session.ts";
+import { EquipmentService } from "../domains/equipment/equipment-service.ts";
+import { ExpeditionService } from "../domains/expedition/expedition-service.ts";
+import { StatisticsService } from "../domains/statistics/statistics-service.ts";
 
 export class BattleOrchestrator {
     private readonly battleService: BattleService;
-    private readonly expeditionSessionManager: ExpeditionSessionManager;
+    private readonly expeditionService: ExpeditionService;
+    private readonly equipmentService: EquipmentService;
+    private readonly statisticsService: StatisticsService;
 
-    constructor(battleService: BattleService, expeditionSessionManager: ExpeditionSessionManager) {
+    constructor(
+        battleService: BattleService,
+        expeditionService: ExpeditionService,
+        equipmentService: EquipmentService,
+        statisticsService: StatisticsService,
+    ) {
         this.battleService = battleService;
-        this.expeditionSessionManager = expeditionSessionManager;
+        this.expeditionService = expeditionService;
+        this.equipmentService = equipmentService;
+        this.statisticsService = statisticsService;
     }
 
     async getBattle(userId: string): Promise<BattleEntity> {
         return this.battleService.get(userId);
     }
 
-    async act(userId: string, request: BattleActRequest) {
+    @transactional
+    async act(userId: string, request: BattleActRequest): Promise<BattleEntity> {
         const result = await this.battleService.act(userId, request.skillGuid, request.wait, request.escape);
 
         if (result.isFinished && result.summary) {
-            const expedition = await this.expeditionSessionManager.create(userId);
-
-            expedition.adrenaline += result.summary.adrenaline;
-            result.summary.items.forEach((itemGuid) => {
-                const gainedItem = expedition.gainedItems.find((item) => item.itemGuid === itemGuid);
-                if (gainedItem) {
-                    gainedItem.quantity += 1;
-                } else {
-                    expedition.gainedItems.push({ itemGuid, quantity: 1 });
-                }
-            });
-
-            expedition.battleId = null;
-
-            if (!result.summary.hasWon) {
-                // TODO - expedition end
-                expedition.isOngoing = false;
+            if (result.summary.hasWon) {
+                await this.expeditionService.completeBattle(userId, result.summary, result.user.statistics);
+            } else {
+                const summary = await this.expeditionService.finishExpedition(
+                    userId,
+                    false,
+                    false,
+                    result.user.statistics,
+                );
+                await this.equipmentService.awardItems(userId, summary.gainedSilver, summary.gainedItems);
+                await this.statisticsService.awardPoints(
+                    userId,
+                    summary.gainedAttributePoints,
+                    summary.gainedSkillPoints,
+                );
             }
+        }
+
+        if (result.isFinished) {
+            this.expeditionService.evictSession(userId);
         }
 
         return result;

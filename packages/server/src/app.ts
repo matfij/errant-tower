@@ -82,7 +82,7 @@ export const buildApp = async (options: BuildAppOptions): Promise<FastifyInstanc
     const equipmentService = new EquipmentService(options.equipmentRepository);
     const expeditionSessionManager = new ExpeditionSessionManager(options.expeditionRepository);
     const battleService = new BattleService(options.battleRepository);
-    const expeditionService = new ExpeditionService(options.expeditionRepository);
+    const expeditionService = new ExpeditionService(options.expeditionRepository, expeditionSessionManager);
 
     const authOrchestrator = new AuthOrchestrator(
         userService,
@@ -96,7 +96,12 @@ export const buildApp = async (options: BuildAppOptions): Promise<FastifyInstanc
         skillsService,
         equipmentService,
     );
-    const battleOrchestrator = new BattleOrchestrator(battleService, expeditionSessionManager);
+    const battleOrchestrator = new BattleOrchestrator(
+        battleService,
+        expeditionService,
+        equipmentService,
+        statisticsService,
+    );
     const expeditionOrchestrator = new ExpeditionOrchestrator(
         expeditionService,
         statisticsService,
