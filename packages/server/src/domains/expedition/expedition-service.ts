@@ -25,8 +25,7 @@ export class ExpeditionService {
     private readonly initialStamina = 3;
     private readonly baseInitiative = 200;
     private readonly baseAdrenaline = 0;
-    private readonly failedItemChance = 0.6;
-    private readonly statisticPrecision = 3;
+    private readonly failedItemKeepChance = 0.6;
 
     private readonly expeditionRepository: ExpeditionRepository;
     private readonly expeditionSessionManager: ExpeditionSessionManager;
@@ -219,7 +218,7 @@ export class ExpeditionService {
         const gainedItems = (
             isSuccess
                 ? expedition.gainedItems
-                : expedition.gainedItems.filter(() => UtilsService.checkChance(this.failedItemChance))
+                : expedition.gainedItems.filter(() => UtilsService.checkChance(this.failedItemKeepChance))
         ).map((item) => ({
             itemGuid: item.itemGuid,
             quantity: item.quantity,
@@ -268,9 +267,9 @@ export class ExpeditionService {
     private mergeBattleStatistics(current: BattleStatistics, updated: BattleStatistics): BattleStatistics {
         return {
             ...current,
-            healthPoints: UtilsService.round(updated.healthPoints, this.statisticPrecision),
-            manaPoints: UtilsService.round(updated.manaPoints, this.statisticPrecision),
-            energyPoints: UtilsService.round(updated.energyPoints, this.statisticPrecision),
+            healthPoints: updated.healthPoints,
+            manaPoints: updated.manaPoints,
+            energyPoints: updated.energyPoints,
         };
     }
 
