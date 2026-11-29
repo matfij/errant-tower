@@ -9,7 +9,7 @@ export type ExpeditionEntity = {
     unlockedFloor: FloorGuid;
     unlockedDomain: FloorDomain;
     stamina: number;
-    isInExpedition: boolean;
+    isOngoing: boolean;
     currentFloor: FloorGuid;
     initiative: number;
     maxInitiative: number;

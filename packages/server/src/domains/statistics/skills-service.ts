@@ -1,6 +1,7 @@
 import { SkillPath, type BattleSkill, type SkillGuid } from "@errant/shared";
 
 import { HttpError } from "../../common/http/errors.ts";
+import { autoSkills } from "../skills/data/auto-skills.ts";
 import { skillLevel } from "../skills/skill-definition.ts";
 import { getAllSkills, getSkill } from "../skills/skill-registry.ts";
 import { toBattleSkill } from "./skill-utils.ts";
@@ -51,7 +52,7 @@ export class SkillsService {
 
     async getActiveSkills(userId: string): Promise<BattleSkill[]> {
         const statistics = await this.readStatistics(userId);
-        const skills: BattleSkill[] = [];
+        const skills = [toBattleSkill(autoSkills.punch, 1)];
         for (const learnedSkill of statistics.learnedSkills) {
             const skill = getSkill(learnedSkill.guid);
             if (skill.isPassive) {

@@ -23,6 +23,7 @@ export const dungeonEnemies = {
             dodgeChance: 0.3,
         },
         skills: [SkillGuid.Scratch, SkillGuid.Scratch, SkillGuid.Bite],
+        meritPoints: 2,
         loots: [{ guid: ItemGuid.WornHide, chance: 0.3 }],
     }),
     chembr: defineEnemy({
@@ -43,6 +44,7 @@ export const dungeonEnemies = {
             dodgeChance: 0.1,
         },
         skills: [SkillGuid.Scratch, SkillGuid.Bite, SkillGuid.Bite],
+        meritPoints: 3,
         loots: [{ guid: ItemGuid.WornHide, chance: 0.4 }],
     }),
     kerramid: defineEnemy({
@@ -64,6 +66,7 @@ export const dungeonEnemies = {
             blockPower: 0.5,
         },
         skills: [SkillGuid.Tackle, SkillGuid.Bite, SkillGuid.TailWhip],
+        meritPoints: 3,
         loots: [{ guid: ItemGuid.SmallClaw, chance: 0.5 }],
     }),
     glowpede: defineEnemy({
@@ -85,6 +88,7 @@ export const dungeonEnemies = {
             dodgeChance: 0.2,
         },
         skills: [SkillGuid.Tackle, SkillGuid.Bite, SkillGuid.TailWhip],
+        meritPoints: 5,
         loots: [
             { guid: ItemGuid.SmallClaw, chance: 0.7 },
             { guid: ItemGuid.ShinyClaw, chance: 0.2 },
@@ -110,6 +114,7 @@ export const dungeonEnemies = {
             blockPower: 0.25,
         },
         skills: [SkillGuid.Cut, SkillGuid.Bite, SkillGuid.TailWhip],
+        meritPoints: 4,
         loots: [
             { guid: ItemGuid.WornHide, chance: 0.2 },
             { guid: ItemGuid.SmallClaw, chance: 0.2 },
@@ -133,6 +138,7 @@ export const dungeonEnemies = {
             physicalCriticalPower: 1.2,
         },
         skills: [SkillGuid.Tackle, SkillGuid.Bite, SkillGuid.TailWhip],
+        meritPoints: 3,
         loots: [
             { guid: ItemGuid.WornHide, chance: 0.7 },
             { guid: ItemGuid.ShinyHide, chance: 0.2 },
@@ -157,6 +163,7 @@ export const dungeonEnemies = {
             dodgeChance: 0.4,
         },
         skills: [SkillGuid.Peck, SkillGuid.Scratch],
+        meritPoints: 2,
         loots: [{ guid: ItemGuid.WornHide, chance: 0.4 }],
     }),
     morus: defineEnemy({
@@ -179,6 +186,7 @@ export const dungeonEnemies = {
             dodgeChance: 0.2,
         },
         skills: [SkillGuid.Slash, SkillGuid.SwiftStrike, SkillGuid.CrusherBlow],
+        meritPoints: 6,
         loots: [
             { guid: ItemGuid.CopperBar, chance: 0.6 },
             { guid: ItemGuid.LeadBar, chance: 0.2 },
@@ -202,6 +210,7 @@ export const dungeonEnemies = {
             dodgeChance: 0.2,
         },
         skills: [SkillGuid.Scratch, SkillGuid.Bite, SkillGuid.Bite],
+        meritPoints: 3,
         loots: [{ guid: ItemGuid.WornHide, chance: 0.6 }],
     }),
     regewur: defineEnemy({
@@ -223,6 +232,7 @@ export const dungeonEnemies = {
             blockPower: 0.5,
         },
         skills: [SkillGuid.Tackle, SkillGuid.Bite, SkillGuid.Slash],
+        meritPoints: 4,
         loots: [{ guid: ItemGuid.SmallClaw, chance: 0.5 }],
     }),
 };

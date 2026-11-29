@@ -22,6 +22,7 @@ export type Enemy = {
     title: string | null;
     statistics: BattleStatistics;
     skills: SkillGuid[];
+    might: number;
     loots: EnemyLoot[];
 };
 

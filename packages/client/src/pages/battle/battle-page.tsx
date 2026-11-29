@@ -68,8 +68,8 @@ export const BattlePage = () => {
                 </div>
 
                 <div className={styles.logsWrapper}>
-                    {logs.map((log) => (
-                        <div key={log.log} className={styles.logItem}>
+                    {logs.map((log, logIndex) => (
+                        <div key={`log${logIndex}`} className={styles.logItem}>
                             <span dangerouslySetInnerHTML={{ __html: log.log }} />
                         </div>
                     ))}

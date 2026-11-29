@@ -96,7 +96,7 @@ export const buildApp = async (options: BuildAppOptions): Promise<FastifyInstanc
         skillsService,
         equipmentService,
     );
-    const battleOrchestrator = new BattleOrchestrator(battleService);
+    const battleOrchestrator = new BattleOrchestrator(battleService, expeditionSessionManager);
     const expeditionOrchestrator = new ExpeditionOrchestrator(
         expeditionService,
         statisticsService,

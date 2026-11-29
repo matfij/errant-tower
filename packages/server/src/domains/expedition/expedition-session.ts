@@ -51,7 +51,7 @@ export class ExpeditionSessionManager {
 
     private async load(userId: string): Promise<ExpeditionEntity> {
         const expedition = await this.expeditionRepository.readBy("userId", userId);
-        if (expedition === null || !expedition.isInExpedition) {
+        if (expedition === null || !expedition.isOngoing) {
             throw new HttpError("errors.expeditionNotStarted");
         }
 

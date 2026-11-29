@@ -30,7 +30,7 @@ export const StatisticsComponent = (props: StatisticsComponentProps) => {
         if (name.includes("Power") || name.includes("Chance")) {
             return Number((100 * value).toFixed(appConfig.statPrecision)) + t("units.percent");
         } else {
-            return value;
+            return value.toFixed(1);
         }
     };
 

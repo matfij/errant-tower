@@ -19,7 +19,7 @@ import type { ExpeditionRepository } from "./expedition-repository.ts";
 
 export class ExpeditionService {
     private readonly initialStamina = 3;
-    private readonly baseInitiative = 100;
+    private readonly baseInitiative = 200;
     private readonly baseAdrenaline = 0;
 
     private readonly expeditionRepository: ExpeditionRepository;
@@ -36,7 +36,7 @@ export class ExpeditionService {
             unlockedFloor: FloorGuid.Floor1,
             unlockedDomain: FloorDomain.Dungeon,
             stamina: this.initialStamina,
-            isInExpedition: false,
+            isOngoing: false,
             currentFloor: FloorGuid.Floor1,
             initiative: 0,
             maxInitiative: 0,
@@ -87,7 +87,7 @@ export class ExpeditionService {
         if (expedition.stamina < 1) {
             throw new HttpError("errors.notEnoughStamina");
         }
-        if (expedition.isInExpedition) {
+        if (expedition.isOngoing) {
             throw new HttpError("errors.expeditionInProgress");
         }
 
@@ -97,7 +97,7 @@ export class ExpeditionService {
         }
 
         expedition.currentFloor = floor.guid;
-        expedition.isInExpedition = true;
+        expedition.isOngoing = true;
         expedition.maxInitiative = this.baseInitiative;
         expedition.initiative = this.baseInitiative;
         expedition.adrenaline = this.baseAdrenaline;
@@ -112,7 +112,7 @@ export class ExpeditionService {
 
         await this.expeditionRepository.update(expedition.id, {
             currentFloor: expedition.currentFloor,
-            isInExpedition: expedition.isInExpedition,
+            isOngoing: expedition.isOngoing,
             maxInitiative: expedition.maxInitiative,
             initiative: expedition.initiative,
             adrenaline: expedition.adrenaline,
@@ -129,7 +129,7 @@ export class ExpeditionService {
 
     async getExpedition(userId: string): Promise<GetExpeditionResponse> {
         const expedition = await this.readExpedition(userId);
-        if (!expedition.isInExpedition || expedition.statistics === null) {
+        if (!expedition.isOngoing || expedition.statistics === null) {
             throw new HttpError("errors.expeditionNotStarted");
         }
 
@@ -153,7 +153,7 @@ export class ExpeditionService {
 
     async finishExpedition(userId: string, isSuccess: boolean): Promise<void> {
         const expedition = await this.readExpedition(userId);
-        if (!expedition.isInExpedition) {
+        if (!expedition.isOngoing) {
             throw new HttpError("errors.expeditionNotStarted");
         }
 
@@ -162,11 +162,11 @@ export class ExpeditionService {
             expedition.id,
             advanceFloor
                 ? {
-                      isInExpedition: false,
+                      isOngoing: false,
                       unlockedFloor: this.getNextUnlockedFloor(expedition.unlockedFloor),
                       unlockedDomain: getFloor(expedition.currentFloor).domain,
                   }
-                : { isInExpedition: false },
+                : { isOngoing: false },
         );
     }
 

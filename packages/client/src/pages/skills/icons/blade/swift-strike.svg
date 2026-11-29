@@ -3,6 +3,11 @@
   viewBox="0 0 512 512"
   style="height: 512px; width: 512px;"
 >
+  <path
+    d="M0 0h512v512H0z"
+    fill="#000"
+    fill-opacity="1"
+  />
   <g
     class=""
     transform="translate(0,0)"
