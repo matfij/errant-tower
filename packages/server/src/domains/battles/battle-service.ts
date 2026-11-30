@@ -31,7 +31,7 @@ export class BattleService {
         }
 
         const battle: BattleEntity = {
-            id: UtilsService.newId(),
+            id: existing?.id ?? UtilsService.newId(),
             userId,
             isFinished: false,
             turnNumber: 0,
@@ -56,6 +56,7 @@ export class BattleService {
                 statuses: [],
                 skills: enemy.skills.map((s) => toBattleSkill(getSkill(s), 1)),
             },
+            enemyGuid: enemy.guid,
             enemySkillIndex: 0,
         };
 

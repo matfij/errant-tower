@@ -15,6 +15,9 @@ import type { StatisticsRepository } from "./statistics-repository.ts";
 import { defineBattleStatistics } from "./statistics-utils.ts";
 
 export class StatisticsService {
+    private readonly baseHealthPoints = 100;
+    private readonly baseEnergyPoints = 50;
+    private readonly baseManaPoints = 50;
     private readonly statisticPrecision = 3;
     private readonly initialAttribute = 10;
     private readonly initialPoints = 10;
@@ -102,17 +105,24 @@ export class StatisticsService {
             ),
             maxHealthPoints: 0,
             healthPoints: UtilsService.round(
-                1.5 * statistics.strength + 0.5 * statistics.constitution + equipmentStatistics.healthPoints,
+                this.baseHealthPoints +
+                    1.5 * statistics.strength +
+                    0.5 * statistics.constitution +
+                    equipmentStatistics.healthPoints,
                 this.statisticPrecision,
             ),
             maxManaPoints: 0,
             manaPoints: UtilsService.round(
-                0.5 * statistics.spirit + 0.1 * statistics.constitution + equipmentStatistics.manaPoints,
+                this.baseManaPoints +
+                    0.5 * statistics.spirit +
+                    0.1 * statistics.constitution +
+                    equipmentStatistics.manaPoints,
                 this.statisticPrecision,
             ),
             maxEnergyPoints: 0,
             energyPoints: UtilsService.round(
-                0.2 * statistics.strength +
+                this.baseEnergyPoints +
+                    0.2 * statistics.strength +
                     0.2 * statistics.dexterity +
                     0.1 * statistics.constitution +
                     equipmentStatistics.energyPoints,

@@ -11,6 +11,7 @@ type EnemyDraft = {
     title?: string;
     statistics: BattleStatisticsDraft;
     skills: SkillGuid[];
+    meritPoints: number;
     loots?: {
         guid: ItemGuid;
         chance: number;
@@ -26,6 +27,7 @@ export const defineEnemy = (draft: EnemyDraft): Enemy => {
         title: draft.title ?? null,
         statistics: defineBattleStatistics(draft.statistics),
         skills: draft.skills,
+        might: draft.meritPoints,
         loots: draft.loots ?? [],
     };
 };

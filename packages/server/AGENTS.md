@@ -22,6 +22,7 @@ Layered DDD structure with unidirectional flow:
 - **Manual DI**: Repositories and MongoDB indexes are created at startup in `MongoConnector.connect` (`src/db/mongo-connector.ts`). Services, orchestrators, routes, and hubs are instantiated and registered in `buildApp` (`src/app.ts`).
 - **Entities**: Use string `id` on entity types (`MongoRepository` maps `id` ↔ MongoDB `_id`). Store timestamps as Unix epoch milliseconds (`number`).
 - **Transactions**: Use `@transactional` (or `TransactionService.run`) from `src/db/transaction-service.ts` on orchestrator methods that perform multi-collection writes. `MongoRepository` automatically picks up the active `ClientSession` from `AsyncLocalStorage`.
+- **Expedition session cache**: `ExpeditionSessionManager` (`src/domains/expedition/expedition-session.ts`) caches ongoing `ExpeditionEntity` state in memory during WebSocket movement (`ExpeditionMoveOrchestrator` serializes per-user move/disconnect work). Any HTTP or orchestrator read/write to an ongoing expedition (`ExpeditionService`, `BattleOrchestrator`) must persist to MongoDB and keep `ExpeditionSessionManager` synchronized (`peek` / `persist` / `remove`) so WS and HTTP state never diverge.
 - **ESM imports**: Include `.ts` file extensions on relative imports (e.g., `import { HttpError } from "../common/http/errors.ts";`).
 
 ## Security & Error Handling

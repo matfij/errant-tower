@@ -1,8 +1,10 @@
 import { SkillGuid, type BattleCharacter, type BattleSkill } from "@errant/shared";
 
-import { HttpError } from "../../common/http/errors";
-import { UtilsService } from "../../common/utils-service";
-import { BattleEntity } from "./battle-entity";
+import { HttpError } from "../../common/http/errors.ts";
+import { UtilsService } from "../../common/utils-service.ts";
+import { getEnemy } from "../enemies/enemy-registry.ts";
+import { getItem } from "../items/item-registry.ts";
+import type { BattleEntity } from "./battle-entity.ts";
 
 export class BattleCalculator {
     private static readonly _damageVariation = 0.05;
@@ -45,6 +47,24 @@ export class BattleCalculator {
                 battle.enemySkillIndex = 0;
             }
         }
+
+        if (enemy.statistics.healthPoints <= 0) {
+            const enemyData = getEnemy(battle.enemyGuid);
+            battle.summary = {
+                hasWon: true,
+                adrenaline: enemyData.might,
+                items: UtilsService.pickMany(enemyData.loots).map((guid) => getItem(guid).guid),
+            };
+            battle.isFinished = true;
+        }
+        if (user.statistics.healthPoints <= 0) {
+            battle.summary = {
+                hasWon: false,
+                adrenaline: 0,
+                items: [],
+            };
+            battle.isFinished = true;
+        }
     }
 
     public static actSkill(actor: BattleCharacter, opponent: BattleCharacter, skill: BattleSkill) {
@@ -58,7 +78,7 @@ export class BattleCalculator {
                 actor.statistics.healthPoints + heal,
             );
 
-            return `<b>${actor.name}</b> uses ${skill.name} and restores ${heal} health.`;
+            return `<b>${actor.name}</b> uses ${skill.name} and restores ${heal.toFixed(1)} health.`;
         } else {
             const baseDamages = Array.from({ length: skill.hitCount }).map(
                 () =>
@@ -78,9 +98,9 @@ export class BattleCalculator {
             );
 
             return (
-                `<b>${actor.name}</b> uses ${skill.name}<br />` +
-                `with power ${baseDamages.map((damage) => `+${UtilsService.round(damage, 1)} `)}<br />` +
-                `and hits <b>${opponent.name}</b> for ${baseDamages.map((damage) => `-${UtilsService.round(damage, 1)} `)} damage.`
+                `<b>${actor.name}</b> uses ${skill.name} ` +
+                `with power ${baseDamages.map((damage) => `+${damage.toFixed(1)} `)}<br />` +
+                `<b>${opponent.name}</b> takes ${damages.map((damage) => `-${damage.toFixed(1)} `)} damage.`
             );
         }
     }

@@ -29,6 +29,12 @@ export const ExpeditionPage = () => {
     }, []);
 
     useEffect(() => {
+        if (getExpedition.errors?.map((error) => error.key).includes("errors.expeditionNotStarted")) {
+            navigate(routes.explore);
+        }
+    }, [getExpedition.errors]);
+
+    useEffect(() => {
         ExpeditionHub.connect();
         const updatePosition = (response: MovedMessage) => {
             if (response.battleId !== null) {

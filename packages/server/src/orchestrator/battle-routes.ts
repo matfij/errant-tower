@@ -46,6 +46,7 @@ const toBattleResponse = (battle: BattleEntity): GetBattleResponse => {
         user: toBattleCharacterResponse(battle.user),
         enemy: toBattleCharacterResponse(battle.enemy, true),
         logs: battle.logs,
+        summary: battle.summary,
     };
 };
 

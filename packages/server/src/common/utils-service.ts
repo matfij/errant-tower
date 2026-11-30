@@ -42,6 +42,16 @@ export class UtilsService {
         return items[items.length - 1].guid;
     }
 
+    static pickMany<TGuid>(items: { guid: TGuid; chance: number }[]): TGuid[] {
+        const picked = [];
+        for (const item of items) {
+            if (this.checkChance(item.chance)) {
+                picked.push(item.guid);
+            }
+        }
+        return picked;
+    }
+
     static isNotNull(value: unknown) {
         return value !== null && value !== undefined;
     }

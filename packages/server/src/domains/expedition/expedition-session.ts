@@ -12,6 +12,10 @@ export class ExpeditionSessionManager {
         this.expeditionRepository = expeditionRepository;
     }
 
+    peek(userId: string): ExpeditionEntity | null {
+        return this.sessions.get(userId) ?? null;
+    }
+
     async create(userId: string): Promise<ExpeditionEntity> {
         const existing = this.sessions.get(userId) ?? null;
         if (existing !== null) {
@@ -41,7 +45,12 @@ export class ExpeditionSessionManager {
             x: expedition.x,
             y: expedition.y,
             initiative: expedition.initiative,
+            adrenaline: expedition.adrenaline,
             battleId: expedition.battleId,
+            gainedSilver: expedition.gainedSilver,
+            gainedItems: expedition.gainedItems,
+            statistics: expedition.statistics,
+            floorTiles: expedition.floorTiles,
         });
     }
 
@@ -51,7 +60,7 @@ export class ExpeditionSessionManager {
 
     private async load(userId: string): Promise<ExpeditionEntity> {
         const expedition = await this.expeditionRepository.readBy("userId", userId);
-        if (expedition === null || !expedition.isInExpedition) {
+        if (expedition === null || !expedition.isOngoing) {
             throw new HttpError("errors.expeditionNotStarted");
         }
 

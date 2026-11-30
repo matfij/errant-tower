@@ -25,6 +25,7 @@ export type {
     BattleCharacter,
     BattleLog,
     BattleStatus,
+    BattleSummary,
     GetBattleResponse,
 } from "./battles.ts";
 export { EnemyRace } from "./enemies.ts";
