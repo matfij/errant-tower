@@ -31,7 +31,7 @@ export class BattleService {
         }
 
         const battle: BattleEntity = {
-            id: UtilsService.newId(),
+            id: existing?.id ?? UtilsService.newId(),
             userId,
             isFinished: false,
             turnNumber: 0,

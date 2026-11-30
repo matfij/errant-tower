@@ -100,7 +100,7 @@ export class BattleCalculator {
             return (
                 `<b>${actor.name}</b> uses ${skill.name} ` +
                 `with power ${baseDamages.map((damage) => `+${damage.toFixed(1)} `)}<br />` +
-                `<b>${opponent.name}</b> takes ${baseDamages.map((damage) => `-${damage.toFixed(1)} `)} damage.`
+                `<b>${opponent.name}</b> takes ${damages.map((damage) => `-${damage.toFixed(1)} `)} damage.`
             );
         }
     }

@@ -29,7 +29,7 @@ export const ExpeditionPage = () => {
     }, []);
 
     useEffect(() => {
-        if (getExpedition.errors?.length) {
+        if (getExpedition.errors?.map((error) => error.key).includes("errors.expeditionNotStarted")) {
             navigate(routes.explore);
         }
     }, [getExpedition.errors]);
