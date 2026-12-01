@@ -1,0 +1,129 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+    workflow_dispatch:
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+    contents: read
+    pull-requests: read
+
+jobs:
+    changes:
+        name: Detect changes
+        runs-on: ubuntu-latest
+        outputs:
+            shared: ${{ steps.filter.outputs.shared }}
+            server: ${{ steps.filter.outputs.server }}
+            client: ${{ steps.filter.outputs.client }}
+            map-editor: ${{ steps.filter.outputs.map-editor }}
+        steps:
+            - uses: actions/checkout@v4
+            - uses: dorny/paths-filter@v3
+              id: filter
+              with:
+                  filters: |
+                      shared:
+                        - 'packages/shared/**'
+                        - 'package.json'
+                        - 'pnpm-lock.yaml'
+                        - 'pnpm-workspace.yaml'
+                        - 'tsconfig.base.json'
+                        - '.oxlintrc.json'
+                        - '.github/workflows/ci.yml'
+                      server:
+                        - 'packages/server/**'
+                        - 'packages/shared/**'
+                        - 'package.json'
+                        - 'pnpm-lock.yaml'
+                        - 'pnpm-workspace.yaml'
+                        - 'tsconfig.base.json'
+                        - '.oxlintrc.json'
+                        - '.github/workflows/ci.yml'
+                      client:
+                        - 'packages/client/**'
+                        - 'packages/shared/**'
+                        - 'package.json'
+                        - 'pnpm-lock.yaml'
+                        - 'pnpm-workspace.yaml'
+                        - 'tsconfig.base.json'
+                        - '.oxlintrc.json'
+                        - '.github/workflows/ci.yml'
+                      map-editor:
+                        - 'packages/map-editor/**'
+                        - 'package.json'
+                        - 'pnpm-lock.yaml'
+                        - 'pnpm-workspace.yaml'
+                        - 'tsconfig.base.json'
+                        - '.oxlintrc.json'
+                        - '.github/workflows/ci.yml'
+
+    shared:
+        name: Shared (lint & build)
+        needs: changes
+        if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.shared == 'true'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm --filter @errant/shared lint
+            - run: pnpm --filter @errant/shared build
+
+    server:
+        name: Server (lint & build)
+        needs: changes
+        if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.server == 'true'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm --filter @errant/server lint
+            - run: pnpm --filter @errant/server build
+
+    client:
+        name: Client (lint & build)
+        needs: changes
+        if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.client == 'true'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm --filter @errant/client-ts lint
+            - run: pnpm --filter @errant/client-ts build
+
+    map-editor:
+        name: Map Editor (lint & build)
+        needs: changes
+        if: github.event_name == 'workflow_dispatch' || needs.changes.outputs.map-editor == 'true'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: pnpm/action-setup@v4
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm --filter @errant/map-editor lint
+            - run: pnpm --filter @errant/map-editor build
