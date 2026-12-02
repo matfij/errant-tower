@@ -1,5 +1,5 @@
 import type { EnemyRace } from "./enemies.ts";
-import { ItemGuid } from "./items.ts";
+import type { Item } from "./items.ts";
 import type { BattleSkill, SkillEffectType, SkillGuid } from "./skills.ts";
 import type { BattleStatistics } from "./statistics.ts";
 
@@ -38,9 +38,9 @@ export type BattleLog = {
 };
 
 export type BattleSummary = {
-    hasWon: boolean;
+    victory: boolean;
     adrenaline: number;
-    items: ItemGuid[];
+    items: Item[];
 };
 
 export type BattleActRequest = {

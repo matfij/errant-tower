@@ -1,6 +1,12 @@
-import type { BattleCharacter, BattleLog, BattleSummary } from "@errant/shared";
+import type { BattleCharacter, BattleLog, ItemGuid } from "@errant/shared";
 
 import type { EnemyGuid } from "../enemies/enemy-definition.ts";
+
+export type BattleEntitySummary = {
+    victory: boolean;
+    adrenaline: number;
+    items: ItemGuid[];
+};
 
 export type BattleEntity = {
     id: string;
@@ -12,5 +18,5 @@ export type BattleEntity = {
     enemyGuid: EnemyGuid;
     enemySkillIndex: number;
     logs: BattleLog[];
-    summary?: BattleSummary;
+    summary?: BattleEntitySummary;
 };

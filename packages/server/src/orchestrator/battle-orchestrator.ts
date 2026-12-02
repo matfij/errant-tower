@@ -34,8 +34,13 @@ export class BattleOrchestrator {
         const result = await this.battleService.act(userId, request.skillGuid, request.wait, request.escape);
 
         if (result.isFinished && result.summary) {
-            if (result.summary.hasWon) {
-                await this.expeditionService.completeBattle(userId, result.summary, result.user.statistics);
+            if (result.summary.victory) {
+                await this.expeditionService.completeBattle(
+                    userId,
+                    result.summary.adrenaline,
+                    result.summary.items,
+                    result.user.statistics,
+                );
             } else {
                 const summary = await this.expeditionService.finishExpedition(
                     userId,

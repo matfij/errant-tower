@@ -17,7 +17,7 @@ import {
 import { AppError } from "../../common/components/app-error";
 import { AppItem } from "../../common/components/app-item";
 import { handItemTypes } from "./character-utils";
-import { EquipOptionsDialog } from "./equip-options-dialog";
+import { EquipModal } from "./equip-modal";
 
 import styles from "./equipment-component.module.scss";
 
@@ -134,7 +134,7 @@ export const EquipmentComponent = (props: EquipmentComponentProps) => {
                 </div>
             </section>
             {showEquipOptions && (
-                <EquipOptionsDialog
+                <EquipModal
                     items={equipOptions}
                     equippedItem={itemInSlot}
                     onClose={() => setShowEquipOptions(false)}

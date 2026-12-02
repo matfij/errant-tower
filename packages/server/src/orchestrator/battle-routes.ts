@@ -4,6 +4,7 @@ import z from "zod";
 
 import { RequestBodyService } from "../common/http/body.ts";
 import type { BattleEntity } from "../domains/battles/battle-entity.ts";
+import { getItem } from "../domains/items/item-registry.ts";
 import { AuthSessionService } from "./auth-session-service.ts";
 import { BattleOrchestrator } from "./battle-orchestrator.ts";
 
@@ -46,7 +47,13 @@ const toBattleResponse = (battle: BattleEntity): GetBattleResponse => {
         user: toBattleCharacterResponse(battle.user),
         enemy: toBattleCharacterResponse(battle.enemy, true),
         logs: battle.logs,
-        summary: battle.summary,
+        summary: battle.summary
+            ? {
+                  victory: battle.summary.victory,
+                  adrenaline: battle.summary.adrenaline,
+                  items: battle.summary.items.map((guid) => getItem(guid)),
+              }
+            : undefined,
     };
 };
 
