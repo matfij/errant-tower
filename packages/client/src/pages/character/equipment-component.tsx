@@ -1,4 +1,5 @@
 import {
+    ItemGuid,
     ItemSlot,
     ItemType,
     type GetBagResponse,
@@ -79,6 +80,20 @@ export const EquipmentComponent = (props: EquipmentComponentProps) => {
         setEquipOptions(bag.filter((item) => types.includes(item.item.type)));
     };
 
+    const onEquip = (guid: ItemGuid) => {
+        if (itemSlot !== null) {
+            void equipItem.call({ guid, slot: itemSlot }).then(updateEquipment);
+            setShowEquipOptions(false);
+        }
+    };
+
+    const onTakeOff = () => {
+        if (itemInSlot !== null && itemSlot !== null) {
+            void unequipItem.call({ slot: itemSlot }).then(updateEquipment);
+            setShowEquipOptions(false);
+        }
+    };
+
     if (getEquipment.errors && getEquipment.errors.length > 0 && equipment === null) {
         return <AppError errors={getEquipment.errors} />;
     }
@@ -138,16 +153,8 @@ export const EquipmentComponent = (props: EquipmentComponentProps) => {
                     items={equipOptions}
                     equippedItem={itemInSlot}
                     onClose={() => setShowEquipOptions(false)}
-                    onEquip={(guid) => {
-                        if (itemSlot !== null) {
-                            void equipItem.call({ guid, slot: itemSlot }).then(updateEquipment);
-                        }
-                    }}
-                    onTakeOff={() => {
-                        if (itemInSlot !== null && itemSlot !== null) {
-                            void unequipItem.call({ slot: itemSlot }).then(updateEquipment);
-                        }
-                    }}
+                    onEquip={(guid) => onEquip(guid)}
+                    onTakeOff={onTakeOff}
                 />
             )}
         </>

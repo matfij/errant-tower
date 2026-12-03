@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import styles from "./app-modal.module.scss";
 
@@ -8,8 +8,14 @@ interface AppModalProps {
 }
 
 export const AppModal = (props: AppModalProps) => {
+    const onClose = (event: MouseEvent) => {
+        if (event.target === event.currentTarget) {
+            props.onClose();
+        }
+    };
+
     return (
-        <div className={styles.modalBackdrop} onClick={props.onClose}>
+        <div className={styles.modalBackdrop} onClick={onClose}>
             <div className={styles.modalContent}>{props.children}</div>
         </div>
     );
