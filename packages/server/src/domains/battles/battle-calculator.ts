@@ -51,7 +51,7 @@ export class BattleCalculator {
         if (enemy.statistics.healthPoints <= 0) {
             const enemyData = getEnemy(battle.enemyGuid);
             battle.summary = {
-                hasWon: true,
+                victory: true,
                 adrenaline: enemyData.might,
                 items: UtilsService.pickMany(enemyData.loots).map((guid) => getItem(guid).guid),
             };
@@ -59,7 +59,7 @@ export class BattleCalculator {
         }
         if (user.statistics.healthPoints <= 0) {
             battle.summary = {
-                hasWon: false,
+                victory: false,
                 adrenaline: 0,
                 items: [],
             };

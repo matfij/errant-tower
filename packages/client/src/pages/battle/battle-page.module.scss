@@ -2,6 +2,15 @@
 @use "../../common/styles/variables.scss" as *;
 
 .mainWrapper {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.contentWrapper {
     @include cardLarge();
 
     width: 100%;
@@ -26,6 +35,16 @@
 .characterWrapper {
     text-align: center;
     flex: 2;
+    border-radius: $radius-md;
+    background-color: rgba($color-dark-400, 0.9);
+
+    img {
+        display: block;
+        width: 105%;
+        object-fit: cover;
+        border-radius: $radius-md;
+        border: 1px solid rgba($color-light-100, 0.2);
+    }
 }
 
 .characterRace {
@@ -36,13 +55,26 @@
     height: 100%;
     flex: 5;
     overflow-y: scroll;
-    // margin: $spacing-2 auto;
     padding: $spacing-2;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: $spacing-2;
+    gap: $spacing-1;
     background: rgba($color-dark-400, 0.6);
     border-radius: $radius-md;
     border: 1px solid rgba($color-light-100, 0.2);
+}
+
+.logItem {
+    width: 100%;
+    font-size: 14px;
+    padding: $spacing-1 $spacing-2;
+}
+
+.userLog {
+    background-color: rgba($color-green-300, 0.14);
+}
+
+.enemyLog {
+    background-color: rgba($color-red-300, 0.14);
 }

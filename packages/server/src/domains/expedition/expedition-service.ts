@@ -3,12 +3,12 @@ import {
     FloorGuid,
     FloorTileType,
     type BattleStatistics,
-    type BattleSummary,
     type DomainFloors,
     type ExpeditionSummary,
     type FloorTeaser,
     type FloorTile,
     type GetExpeditionResponse,
+    type ItemGuid,
 } from "@errant/shared";
 
 import { HttpError } from "../../common/http/errors.ts";
@@ -168,7 +168,8 @@ export class ExpeditionService {
 
     async completeBattle(
         userId: string,
-        summary: BattleSummary,
+        gainedAdrenaline: number,
+        lootedItems: ItemGuid[],
         userStatistics: BattleStatistics,
     ): Promise<void> {
         const expedition = this.expeditionSessionManager.peek(userId) ?? (await this.readExpedition(userId));
@@ -179,9 +180,9 @@ export class ExpeditionService {
             throw new HttpError("errors.notInBattle");
         }
 
-        const adrenaline = expedition.adrenaline + summary.adrenaline;
+        const adrenaline = expedition.adrenaline + gainedAdrenaline;
         const gainedItems = expedition.gainedItems.map((item) => ({ ...item }));
-        for (const itemGuid of summary.items) {
+        for (const itemGuid of lootedItems) {
             const existing = getItem(itemGuid).isStackable
                 ? (gainedItems.find((item) => item.itemGuid === itemGuid) ?? null)
                 : null;

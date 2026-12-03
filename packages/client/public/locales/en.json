@@ -9,7 +9,8 @@
         "explore": "Explore",
         "crafting": "Crafting",
         "close": "Close",
-        "empty": "-"
+        "empty": "-",
+        "plus": "+"
     },
     "units": {
         "percent": "%"
@@ -184,6 +185,13 @@
             "physicalDeflect": "Physical deflect",
             "magicalDeflect": "Magical deflect"
         }
+    },
+    "battle": {
+        "victory": "Victory",
+        "defeat": "Defeat",
+        "adrenaline": "Adrenaline",
+        "loot": "Loot",
+        "backToExpedition": "Back to expedition"
     },
     "errors": {
         "unknown": "Unknown error, please try again later",
