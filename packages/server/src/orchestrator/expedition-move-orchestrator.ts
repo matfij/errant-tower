@@ -166,11 +166,11 @@ export class ExpeditionMoveOrchestrator {
             isSuccess,
             hasFinished,
         );
-        await this.equipmentService.awardItems(expedition.userId, summary.gainedSilver, summary.gainedItems);
+        await this.equipmentService.awardItems(expedition.userId, summary.silver, summary.loot);
         await this.statisticsService.awardPoints(
             expedition.userId,
-            summary.gainedAttributePoints,
-            summary.gainedSkillPoints,
+            summary.attributePoints,
+            summary.skillPoints,
         );
         this.expeditionSessionManager.remove(expedition.userId);
 

@@ -1,4 +1,4 @@
-import type { ItemGuid } from "./items.ts";
+import type { Item } from "./items.ts";
 import type { BattleStatistics } from "./statistics.ts";
 
 export enum FloorGuid {
@@ -67,18 +67,18 @@ export enum MoveDirection {
     Right = 4,
 }
 
-export type GainedItem = {
-    itemGuid: ItemGuid;
+export type ExpeditionLoot = {
+    item: Item;
     quantity: number;
 };
 
 export type ExpeditionSummary = {
     isSuccess: boolean;
     hasFinished: boolean;
-    gainedSilver: number;
-    gainedItems: GainedItem[];
-    gainedAttributePoints: number;
-    gainedSkillPoints: number;
+    silver: number;
+    loot: ExpeditionLoot[];
+    attributePoints: number;
+    skillPoints: number;
 };
 
 export type MoveResult = {

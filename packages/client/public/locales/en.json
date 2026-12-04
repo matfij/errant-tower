@@ -42,7 +42,14 @@
         "initiative": "Initiative",
         "health": "Health",
         "mana": "Mana",
-        "energy": "Energy"
+        "energy": "Energy",
+        "expeditionCompleted": "Expedition completed",
+        "expeditionFailed": "Expedition failed",
+        "silver": "Silver",
+        "loot": "Loot",
+        "attributePoints": "Attribute points",
+        "skillPoints": "Skill points",
+        "exit": "Exit"
     },
     "equipment": {
         "equipped": "Equipped",

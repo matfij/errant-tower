@@ -24,7 +24,7 @@ export const dungeonEnemies = {
         },
         skills: [SkillGuid.Scratch, SkillGuid.Scratch, SkillGuid.Bite],
         meritPoints: 2,
-        loots: [{ guid: ItemGuid.WornHide, chance: 0.3 }],
+        loots: [{ guid: ItemGuid.WornHide, chance: 0.5 }],
     }),
     chembr: defineEnemy({
         guid: EnemyGuid.Chembr,
@@ -45,7 +45,7 @@ export const dungeonEnemies = {
         },
         skills: [SkillGuid.Scratch, SkillGuid.Bite, SkillGuid.Bite],
         meritPoints: 3,
-        loots: [{ guid: ItemGuid.WornHide, chance: 0.4 }],
+        loots: [{ guid: ItemGuid.WornHide, chance: 0.65 }],
     }),
     kerramid: defineEnemy({
         guid: EnemyGuid.Kerramid,
@@ -67,7 +67,7 @@ export const dungeonEnemies = {
         },
         skills: [SkillGuid.Tackle, SkillGuid.Bite, SkillGuid.TailWhip],
         meritPoints: 3,
-        loots: [{ guid: ItemGuid.SmallClaw, chance: 0.5 }],
+        loots: [{ guid: ItemGuid.SmallClaw, chance: 0.7 }],
     }),
     glowpede: defineEnemy({
         guid: EnemyGuid.Glowpede,
@@ -90,8 +90,10 @@ export const dungeonEnemies = {
         skills: [SkillGuid.Tackle, SkillGuid.Bite, SkillGuid.TailWhip],
         meritPoints: 5,
         loots: [
-            { guid: ItemGuid.SmallClaw, chance: 0.7 },
-            { guid: ItemGuid.ShinyClaw, chance: 0.2 },
+            { guid: ItemGuid.SmallClaw, chance: 0.9 },
+            { guid: ItemGuid.SmallClaw, chance: 0.9 },
+            { guid: ItemGuid.SmallClaw, chance: 0.9 },
+            { guid: ItemGuid.ShinyClaw, chance: 0.4 },
         ],
     }),
     scrapper: defineEnemy({
@@ -116,9 +118,9 @@ export const dungeonEnemies = {
         skills: [SkillGuid.Cut, SkillGuid.Bite, SkillGuid.TailWhip],
         meritPoints: 4,
         loots: [
-            { guid: ItemGuid.WornHide, chance: 0.2 },
-            { guid: ItemGuid.SmallClaw, chance: 0.2 },
-            { guid: ItemGuid.CopperBar, chance: 0.2 },
+            { guid: ItemGuid.WornHide, chance: 0.45 },
+            { guid: ItemGuid.SmallClaw, chance: 0.45 },
+            { guid: ItemGuid.CopperBar, chance: 0.45 },
         ],
     }),
     boarus: defineEnemy({
@@ -140,8 +142,10 @@ export const dungeonEnemies = {
         skills: [SkillGuid.Tackle, SkillGuid.Bite, SkillGuid.TailWhip],
         meritPoints: 3,
         loots: [
-            { guid: ItemGuid.WornHide, chance: 0.7 },
-            { guid: ItemGuid.ShinyHide, chance: 0.2 },
+            { guid: ItemGuid.WornHide, chance: 0.9 },
+            { guid: ItemGuid.WornHide, chance: 0.9 },
+            { guid: ItemGuid.WornHide, chance: 0.9 },
+            { guid: ItemGuid.ShinyHide, chance: 0.4 },
         ],
     }),
     pigon: defineEnemy({
@@ -164,7 +168,7 @@ export const dungeonEnemies = {
         },
         skills: [SkillGuid.Peck, SkillGuid.Scratch],
         meritPoints: 2,
-        loots: [{ guid: ItemGuid.WornHide, chance: 0.4 }],
+        loots: [{ guid: ItemGuid.WornHide, chance: 0.7 }],
     }),
     morus: defineEnemy({
         guid: EnemyGuid.Morus,
@@ -188,8 +192,9 @@ export const dungeonEnemies = {
         skills: [SkillGuid.Slash, SkillGuid.SwiftStrike, SkillGuid.CrusherBlow],
         meritPoints: 6,
         loots: [
-            { guid: ItemGuid.CopperBar, chance: 0.6 },
-            { guid: ItemGuid.LeadBar, chance: 0.2 },
+            { guid: ItemGuid.CopperBar, chance: 0.8 },
+            { guid: ItemGuid.CopperBar, chance: 0.8 },
+            { guid: ItemGuid.LeadBar, chance: 0.4 },
         ],
     }),
     wisker: defineEnemy({
@@ -211,7 +216,7 @@ export const dungeonEnemies = {
         },
         skills: [SkillGuid.Scratch, SkillGuid.Bite, SkillGuid.Bite],
         meritPoints: 3,
-        loots: [{ guid: ItemGuid.WornHide, chance: 0.6 }],
+        loots: [{ guid: ItemGuid.WornHide, chance: 0.8 }],
     }),
     regewur: defineEnemy({
         guid: EnemyGuid.Regewur,
@@ -233,6 +238,6 @@ export const dungeonEnemies = {
         },
         skills: [SkillGuid.Tackle, SkillGuid.Bite, SkillGuid.Slash],
         meritPoints: 4,
-        loots: [{ guid: ItemGuid.SmallClaw, chance: 0.5 }],
+        loots: [{ guid: ItemGuid.SmallClaw, chance: 0.7 }],
     }),
 };

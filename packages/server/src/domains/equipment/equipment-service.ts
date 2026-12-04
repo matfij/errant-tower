@@ -1,4 +1,5 @@
 import {
+    ExpeditionLoot,
     ItemGuid,
     ItemSlot,
     ItemType,
@@ -46,16 +47,16 @@ export class EquipmentService {
         await this.equipmentRepository.create(equipment);
     }
 
-    async awardItems(userId: string, silver: number, newItems: BagItem[]): Promise<void> {
+    async awardItems(userId: string, silver: number, loot: ExpeditionLoot[]): Promise<void> {
         const equipment = await this.readEquipment(userId);
         equipment.silver += silver;
 
-        for (const newItem of newItems) {
-            const existing = equipment.bag.find((item) => item.itemGuid === newItem.itemGuid) ?? null;
+        for (const newItem of loot) {
+            const existing = equipment.bag.find((item) => item.itemGuid === newItem.item.guid) ?? null;
             if (existing !== null && getItem(existing.itemGuid).isStackable) {
                 existing.quantity += newItem.quantity;
             } else {
-                equipment.bag.push(newItem);
+                equipment.bag.push({ itemGuid: newItem.item.guid, quantity: newItem.quantity });
             }
         }
 

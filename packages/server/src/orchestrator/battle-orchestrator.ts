@@ -48,11 +48,11 @@ export class BattleOrchestrator {
                     false,
                     result.user.statistics,
                 );
-                await this.equipmentService.awardItems(userId, summary.gainedSilver, summary.gainedItems);
+                await this.equipmentService.awardItems(userId, summary.silver, summary.loot);
                 await this.statisticsService.awardPoints(
                     userId,
-                    summary.gainedAttributePoints,
-                    summary.gainedSkillPoints,
+                    summary.attributePoints,
+                    summary.skillPoints,
                 );
             }
         }

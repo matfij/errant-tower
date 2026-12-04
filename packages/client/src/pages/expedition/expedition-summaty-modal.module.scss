@@ -1,0 +1,98 @@
+@use "../../common/styles/mixins.scss" as *;
+@use "../../common/styles/variables.scss" as *;
+
+.summaryWrapper {
+    padding: $spacing-2;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-3;
+}
+
+.title {
+    margin: 0;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.victoryTitle {
+    color: $color-green-300;
+}
+
+.defeatTitle {
+    color: $color-red-300;
+}
+
+.divider {
+    @include primaryDivider;
+    margin: 0 auto;
+}
+
+.statRow {
+    margin-top: $spacing-1;
+    padding: $spacing-2 $spacing-3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba($color-light-400, 0.1);
+    border: 1px solid rgba($color-light-100, 0.1);
+    border-radius: $radius-sm;
+}
+
+.statLabel {
+    font-size: 14px;
+    color: $color-light-400;
+}
+
+.statValue {
+    font-size: 16px;
+    font-weight: 600;
+    color: $color-accent-300;
+}
+
+.lootSection {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-2;
+}
+
+.lootsTitle {
+    font-size: 14px;
+    margin-left: $spacing-1;
+}
+
+.lootWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-1;
+}
+
+.lootItem {
+    padding: $spacing-1 $spacing-2;
+    display: flex;
+    align-items: center;
+    gap: $spacing-2;
+    background: rgba($color-light-400, 0.1);
+    border: 1px solid rgba($color-light-100, 0.1);
+    border-radius: $radius-sm;
+
+    img {
+        width: 2rem;
+    }
+
+    p {
+        line-height: 20px;
+        color: $color-light-200;
+    }
+}
+
+.actionWrapper {
+    margin-top: $spacing-2;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.exitButton {
+    @include primaryButton;
+}

@@ -1,4 +1,4 @@
-import { MoveDirection, type ExpeditionErrorMessage, type MovedMessage } from "@errant/shared";
+import { MoveDirection, type ExpeditionErrorMessage, type MoveReply } from "@errant/shared";
 import type { WebSocket } from "@fastify/websocket";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 
@@ -96,7 +96,7 @@ export class ExpeditionHub {
         return typeof origin === "string" && this.corsOrigins.includes(origin);
     }
 
-    private send(socket: WebSocket, message: MovedMessage | ExpeditionErrorMessage): void {
+    private send(socket: WebSocket, message: MoveReply | ExpeditionErrorMessage): void {
         if (socket.readyState !== socket.OPEN) {
             return;
         }
