@@ -53,8 +53,8 @@ export const ExpeditionSummaryModal = (props: ExpeditionSummaryModalProps) => {
                 </div>
 
                 {props.summary.loot.length > 0 && (
-                    <div className={styles.lootsSection}>
-                        <b className={styles.lootsTitle}>{t("expedition.loot")}</b>
+                    <div className={styles.lootSection}>
+                        <b className={styles.lootTitle}>{t("expedition.loot")}</b>
                         <div className={styles.lootWrapper}>
                             {props.summary.loot.map((item, index) => (
                                 <div key={`${item.item.guid}-${index}`} className={styles.lootItem}>
