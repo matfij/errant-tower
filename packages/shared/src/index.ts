@@ -66,12 +66,12 @@ export type {
     ExpeditionSummary,
     FloorTeaser,
     FloorTile,
-    GainedItem,
+    ExpeditionLoot,
     GetExpeditionResponse,
     GetFloorsResponse,
     MoveMessage,
     MoveResult,
-    MoveReply as MovedMessage,
+    MoveReply,
     StartExpeditionRequest,
 } from "./expedition.ts";
 export { FloorDomain, FloorGuid, FloorTileType, MoveDirection } from "./expedition.ts";

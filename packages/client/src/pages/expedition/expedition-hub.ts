@@ -1,8 +1,8 @@
-import { MoveDirection, type MovedMessage } from "@errant/shared";
+import { MoveDirection, type MoveReply } from "@errant/shared";
 
 import { appConfig } from "../../common/config";
 
-type MovedHandler = (message: MovedMessage) => void;
+type MovedHandler = (message: MoveReply) => void;
 type ReconnectHandler = () => void;
 
 export class ExpeditionHub {
@@ -113,7 +113,7 @@ export class ExpeditionHub {
         return url.toString();
     }
 
-    private static readMoved(data: unknown): MovedMessage | null {
+    private static readMoved(data: unknown): MoveReply | null {
         if (typeof data !== "string") {
             return null;
         }
@@ -128,7 +128,7 @@ export class ExpeditionHub {
             return null;
         }
 
-        const message = parsed as MovedMessage;
+        const message = parsed as MoveReply;
         if (message.type !== "moved") {
             return null;
         }

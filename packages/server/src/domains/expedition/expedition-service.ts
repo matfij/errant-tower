@@ -213,21 +213,21 @@ export class ExpeditionService {
             throw new HttpError("errors.expeditionNotStarted");
         }
 
-        const gainedSilver = isSuccess
+        const silver = isSuccess
             ? expedition.gainedSilver
             : Math.floor(UtilsService.randomFloat(0.5, 0.75) * expedition.gainedSilver);
-        const gainedItems = (
+        const loot = (
             isSuccess
                 ? expedition.gainedItems
                 : expedition.gainedItems.filter(() => UtilsService.checkChance(this.failedItemKeepChance))
         ).map((item) => ({
-            itemGuid: item.itemGuid,
+            item: getItem(item.itemGuid),
             quantity: item.quantity,
         }));
-        const gainedAttributePoints = Math.floor(
+        const attributePoints = Math.floor(
             UtilsService.randomFloat(isSuccess ? 0.5 : 0.3, isSuccess ? 0.7 : 0.4) * expedition.adrenaline,
         );
-        const gainedSkillPoints = Math.floor(
+        const skillPoints = Math.floor(
             UtilsService.randomFloat(isSuccess ? 0.3 : 0.2, isSuccess ? 0.5 : 0.3) * expedition.adrenaline,
         );
         const statistics =
@@ -258,10 +258,10 @@ export class ExpeditionService {
         return {
             isSuccess,
             hasFinished,
-            gainedSilver,
-            gainedItems,
-            gainedAttributePoints,
-            gainedSkillPoints,
+            silver: silver,
+            loot: loot,
+            attributePoints: attributePoints,
+            skillPoints: skillPoints,
         };
     }
 

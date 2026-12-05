@@ -6,6 +6,7 @@ import styles from "./app-item.module.scss";
 
 interface AppItemProps {
     item: Item;
+    quantity?: number;
 }
 
 const rarityToFill = {

@@ -1,4 +1,4 @@
-import { MoveDirection, type MovedMessage } from "@errant/shared";
+import { MoveDirection, type ExpeditionSummary, type MoveReply } from "@errant/shared";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -7,6 +7,7 @@ import { getExpeditionRequest } from "../../api/expedition-api";
 import { routes } from "../../common/config";
 import { ExpeditionHub } from "./expedition-hub";
 import { ExpeditionPanel } from "./expedition-panel";
+import { ExpeditionSummaryModal } from "./expedition-summary-modal";
 
 import styles from "./expedition-page.module.scss";
 
@@ -20,6 +21,7 @@ export const ExpeditionPage = () => {
     const [health, setHealth] = useState(0);
     const [mana, setMana] = useState(0);
     const [energy, setEnergy] = useState(0);
+    const [summary, setSummary] = useState<ExpeditionSummary | null>(null);
 
     const cameraX = position.x - viewport.width / 2;
     const cameraY = position.y - viewport.height / 2;
@@ -36,7 +38,10 @@ export const ExpeditionPage = () => {
 
     useEffect(() => {
         ExpeditionHub.connect();
-        const updatePosition = (response: MovedMessage) => {
+        const updatePosition = (response: MoveReply) => {
+            if (response.summary) {
+                setSummary(response.summary);
+            }
             if (response.battleId !== null) {
                 navigate(routes.battle);
                 return;
@@ -152,6 +157,7 @@ export const ExpeditionPage = () => {
                     maxMana={getExpedition.data.statistics.maxManaPoints}
                 />
             )}
+            {summary && <ExpeditionSummaryModal summary={summary} />}
         </section>
     );
 };
