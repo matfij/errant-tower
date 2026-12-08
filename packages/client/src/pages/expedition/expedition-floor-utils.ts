@@ -1,25 +1,18 @@
 import { FloorTileType, type FloorTile } from "@errant/shared";
 
-export type FloorDrawerConfig = {
-    width: number;
-    height: number;
-    tileSize: number;
-    borderWidth: number;
-    tileColors: Partial<Record<FloorTileType, string>>;
-};
-
-export const floorDrawerConfig: FloorDrawerConfig = {
+export const floorDrawerConfig = {
     width: 1600,
     height: 900,
     tileSize: 10,
     borderWidth: 1,
+    borderOpacity: 0.7,
     tileColors: {
-        [FloorTileType.Route]: "rgb(17, 187, 17)",
-        [FloorTileType.Finish]: "rgb(88, 49, 242)",
+        [FloorTileType.Route]: "rgba(17, 187, 17, 0.2)",
+        [FloorTileType.Wall]: "rgba(65, 65, 56, 0.4)",
         [FloorTileType.Treasure]: "rgb(244, 249, 79)",
-        [FloorTileType.Wall]: "rgb(65, 65, 56)",
         [FloorTileType.Battle]: "rgb(209, 72, 22)",
         [FloorTileType.NPC]: "rgb(228, 45, 228)",
+        [FloorTileType.Finish]: "rgb(88, 49, 242)",
     },
 } as const;
 
