@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { useApiRequest } from "../../api/api-utils";
 import { getExpeditionRequest } from "../../api/expedition-api";
 import { routes } from "../../common/config";
+import { ExpeditionFloorCanvas } from "./expedition-floor-canvas";
 import { ExpeditionHub } from "./expedition-hub";
 import { ExpeditionPanel } from "./expedition-panel";
 import { ExpeditionSummaryModal } from "./expedition-summary-modal";
@@ -135,10 +136,16 @@ export const ExpeditionPage = () => {
 
     return (
         <section>
-            <div ref={wrapperRef} className={styles.mapWrapper}>
+            <div ref={wrapperRef} className={styles.floorWrapper}>
                 <img
-                    className={styles.mapItem}
+                    className={styles.floorItem}
                     src={`images/floors/${getExpedition.data?.floorImageUrl}`}
+                    style={{
+                        transform: `translate(${-cameraX}px, ${-cameraY}px)`,
+                    }}
+                />
+                <ExpeditionFloorCanvas
+                    tiles={getExpedition.data?.floorTiles ?? []}
                     style={{
                         transform: `translate(${-cameraX}px, ${-cameraY}px)`,
                     }}
