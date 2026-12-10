@@ -38,3 +38,5 @@ export const toLowerFirst = (value: string) => {
 export const toPercentLabel = (value: number) => `${Math.round(100 * value)}%`;
 
 export const noOp = () => {};
+
+export const isDefined = (value: unknown) => value !== null && value !== undefined;

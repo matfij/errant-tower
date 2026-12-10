@@ -4,6 +4,7 @@ import { Trans, useTranslation } from "react-i18next";
 
 import { appConfig } from "../config";
 import { colors, rarityToColor } from "../theme";
+import { isDefined, toLowerFirst } from "../utils";
 import { AppIcon } from "./app-icon";
 import { AppTooltip } from "./app-tooltip";
 
@@ -58,10 +59,13 @@ interface ItemTooltipProps {
     children: ReactNode;
 }
 
-export const ItemTooltip = ({ item, quantity, isHidden, children }: ItemTooltipProps) => {
+export const ItemTooltip = (props: ItemTooltipProps) => {
     return (
-        <AppTooltip isHidden={isHidden} content={<ItemTooltipContent item={item} quantity={quantity} />}>
-            {children}
+        <AppTooltip
+            isHidden={props.isHidden}
+            content={<ItemTooltipContent item={props.item} quantity={props.quantity} />}
+        >
+            {props.children}
         </AppTooltip>
     );
 };
@@ -71,7 +75,7 @@ interface ItemTooltipContentProps {
     quantity?: number;
 }
 
-const ItemTooltipContent = memo(({ item, quantity }: ItemTooltipContentProps) => {
+const ItemTooltipContent = memo((props: ItemTooltipContentProps) => {
     const { t } = useTranslation();
 
     const formatStatistic = (name: keyof BattleStatistics, value: number) => {
@@ -82,29 +86,33 @@ const ItemTooltipContent = memo(({ item, quantity }: ItemTooltipContentProps) =>
         return `${prefix}${Number(value.toFixed(appConfig.statPrecision))}`;
     };
 
-    const statistics = item.statistics
+    const statistics = props.item.statistics
         ? statisticOrder
-              .map((name) => ({ name, value: (item.statistics as BattleStatistics)[name] }))
+              .map((name) => ({ name, value: (props.item.statistics as BattleStatistics)[name] }))
               .filter((stat) => stat.value !== 0)
         : [];
 
-    const requirements = item.requirements
+    const requirements = props.item.requirements
         ? requirementOrder
-              .map((name) => ({ name, value: (item.requirements as ItemRequirements)[name] }))
+              .map((name) => ({ name, value: (props.item.requirements as ItemRequirements)[name] }))
               .filter(
                   (req): req is { name: (typeof requirementOrder)[number]; value: number } =>
                       req.value !== null && req.value > 0,
               )
         : [];
 
+    const showQuantity = props.item.isStackable && isDefined(props.quantity);
+
     return (
         <div className={styles.itemTooltip}>
-            <div className={styles.title} style={{ color: rarityToColor[item.rarity] }}>
-                {item.name}
+            <div className={styles.title} style={{ color: rarityToColor[props.item.rarity] }}>
+                {props.item.name}
             </div>
-            <p className={styles.typeLabel}>{item.type}</p>
+            <p className={styles.typeLabel}>{t(`item.type.${toLowerFirst(props.item.type)}`)}</p>
 
-            {item.description && <div className={styles.descriptionLabel}>{item.description}</div>}
+            {props.item.description && (
+                <div className={styles.descriptionLabel}>{props.item.description}</div>
+            )}
 
             {statistics.length > 0 && (
                 <>
@@ -143,15 +151,19 @@ const ItemTooltipContent = memo(({ item, quantity }: ItemTooltipContentProps) =>
 
             <hr className={styles.separator} />
             <div className={styles.footer}>
-                {item.isStackable && (
+                {showQuantity && (
                     <div className={styles.metaRow}>
-                        <Trans i18nKey="items.quantity" values={{ quantity }} components={[<b key="b" />]} />
+                        <Trans
+                            i18nKey="items.quantity"
+                            values={{ quantity: props.quantity }}
+                            components={[<b key="b" />]}
+                        />
                     </div>
                 )}
                 <div className={styles.metaRow}>
                     <Trans
                         i18nKey="items.cost"
-                        values={{ cost: item.price }}
+                        values={{ cost: props.item.price }}
                         components={[<b key="b" className={styles.costValue} />]}
                     />
                 </div>
