@@ -1,3 +1,5 @@
+import { ItemRarity } from "@errant/shared";
+
 export const colors = {
     primary: {
         100: "#faf5ff",
@@ -81,3 +83,12 @@ export const colors = {
         spirit: "#9273ad",
     },
 } as const;
+
+export const rarityToColor = {
+    Ordinary: colors.rarity.ordinary,
+    Enhanced: colors.rarity.enhanced,
+    Arcade: colors.rarity.arcade,
+    Heroic: colors.rarity.heroic,
+    Artifact: colors.rarity.artifact,
+    Divine: colors.rarity.divine,
+} as const satisfies Record<ItemRarity, string>;

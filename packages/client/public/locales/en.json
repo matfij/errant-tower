@@ -56,6 +56,27 @@
         "takeOff": "Take off",
         "available": "Available"
     },
+    "items": {
+        "statistics": "Statistics",
+        "requirements": "Requirements",
+        "quantity": "Quantity: <0>{{quantity}}</0>",
+        "cost": "Cost: <0>{{cost}}</0>",
+        "types": {
+            "helmet": "Helmet",
+            "armor": "Armor",
+            "boots": "Boots",
+            "charm": "Charm",
+            "sword": "Sword",
+            "lance": "Lance",
+            "shield": "Shield",
+            "dagger": "Dagger",
+            "staff": "Staff",
+            "bow": "Bow",
+            "hammer": "Hammer",
+            "material": "Material",
+            "consumable": "Consumable"
+        }
+    },
     "attributes": {
         "strength": "Strength: <0>{{strength}}</0>",
         "leo": "Strength - Leo",

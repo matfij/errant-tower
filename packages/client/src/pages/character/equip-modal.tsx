@@ -36,7 +36,7 @@ export const EquipModal = (props: EquipModalProps) => {
                         className={styles.itemOption}
                         onClick={() => props.onEquip(item.item.guid)}
                     >
-                        <AppItem item={item.item} />
+                        <AppItem item={item.item} quantity={item.quantity} />
                         <p>{item.item.name}</p>
                     </div>
                 ))}
