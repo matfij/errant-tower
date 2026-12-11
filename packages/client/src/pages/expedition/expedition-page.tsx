@@ -5,7 +5,7 @@ import { useNavigate } from "react-router";
 import { useApiRequest } from "../../api/api-utils";
 import { getExpeditionRequest } from "../../api/expedition-api";
 import { routes } from "../../common/config";
-import { BattlePage } from "../battle/battle-page";
+import { BattlePage, type BattleExitStats } from "../battle/battle-page";
 import { ExpeditionFloorCanvas } from "./expedition-floor-canvas";
 import { ExpeditionHub } from "./expedition-hub";
 import { ExpeditionPanel } from "./expedition-panel";
@@ -101,10 +101,13 @@ export const ExpeditionPage = () => {
         return () => {
             window.removeEventListener("resize", updateViewport);
         };
-    }, []);
+    }, [showBattle]);
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
+            if (showBattle) {
+                return;
+            }
             if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
                 event.preventDefault();
             }
@@ -134,7 +137,19 @@ export const ExpeditionPage = () => {
         return () => {
             window.removeEventListener("keydown", onKeyDown);
         };
-    }, []);
+    }, [showBattle]);
+
+    const onExit = (stats?: BattleExitStats) => {
+        setShowBattle(false);
+        if (stats) {
+            setHealth(stats.healthPoints);
+            setMana(stats.manaPoints);
+            setEnergy(stats.energyPoints);
+        }
+        if (!getExpedition.data || getExpedition.data.battleId !== null || !stats) {
+            void getExpedition.call();
+        }
+    };
 
     return (
         <div className={styles.mainWrapper}>
@@ -170,7 +185,7 @@ export const ExpeditionPage = () => {
                     )}
                 </div>
             )}
-            {showBattle && <BattlePage onExit={() => setShowBattle(false)} />}
+            {showBattle && <BattlePage onExit={onExit} />}
             {summary && <ExpeditionSummaryModal summary={summary} />}
         </div>
     );

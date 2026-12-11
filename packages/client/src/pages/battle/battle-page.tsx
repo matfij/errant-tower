@@ -10,8 +10,14 @@ import { BattleSummaryModal } from "./battle-summary-modal";
 
 import styles from "./battle-page.module.scss";
 
+export interface BattleExitStats {
+    healthPoints: number;
+    manaPoints: number;
+    energyPoints: number;
+}
+
 interface BattlePageProps {
-    onExit: () => void;
+    onExit: (stats?: BattleExitStats) => void;
 }
 
 export const BattlePage = (props: BattlePageProps) => {
@@ -47,6 +53,18 @@ export const BattlePage = (props: BattlePageProps) => {
             return;
         }
         await actBattle.call({ skillGuid });
+    };
+
+    const onExit = () => {
+        if (!user) {
+            props.onExit();
+            return;
+        }
+        props.onExit({
+            healthPoints: user.statistics.healthPoints,
+            manaPoints: user.statistics.manaPoints,
+            energyPoints: user.statistics.energyPoints,
+        });
     };
 
     if (getBattle.errors && getBattle.errors.length > 0 && getBattle.data === null && !notInBattle) {
@@ -107,7 +125,7 @@ export const BattlePage = (props: BattlePageProps) => {
 
                 <BattleSkills skills={user.skills ?? []} onAct={onAct} />
             </div>
-            {summary && <BattleSummaryModal summary={summary} onExit={props.onExit} />}
+            {summary && <BattleSummaryModal summary={summary} onExit={onExit} />}
         </div>
     );
 };
