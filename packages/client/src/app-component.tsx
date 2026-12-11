@@ -7,7 +7,6 @@ import { SessionGate } from "./common/session-gate";
 import { AuthPage } from "./pages/auth/auth-page";
 import { SignInPage } from "./pages/auth/sign-in-page";
 import { SignUpPage } from "./pages/auth/sign-up-page";
-import { BattlePage } from "./pages/battle/battle-page";
 import { CharacterPage } from "./pages/character/character-page";
 import { CraftingPage } from "./pages/crafting/crafting-page";
 import { ExpeditionPage } from "./pages/expedition/expedition-page";
@@ -30,7 +29,6 @@ export const AppComponent = () => {
                             <Route path={routes.explore} element={<ExplorePage />} />
                         </Route>
                         <Route path={routes.expedition} element={<ExpeditionPage />} />
-                        <Route path={routes.battle} element={<BattlePage />} />
                     </Route>
                     <Route path="*" element={<Navigate to={routes.root} replace />} />
                 </Routes>
