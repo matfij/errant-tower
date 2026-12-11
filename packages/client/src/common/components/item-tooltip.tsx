@@ -108,7 +108,7 @@ const ItemTooltipContent = memo((props: ItemTooltipContentProps) => {
             <div className={styles.title} style={{ color: rarityToColor[props.item.rarity] }}>
                 {props.item.name}
             </div>
-            <p className={styles.typeLabel}>{t(`item.type.${toLowerFirst(props.item.type)}`)}</p>
+            <p className={styles.typeLabel}>{t(`items.types.${toLowerFirst(props.item.type)}`)}</p>
 
             {props.item.description && (
                 <div className={styles.descriptionLabel}>{props.item.description}</div>

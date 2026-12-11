@@ -1,21 +1,22 @@
 import type { SkillGuid } from "@errant/shared";
 import { useEffect, useRef } from "react";
-import { useNavigate } from "react-router";
 
 import { useApiRequest } from "../../api/api-utils";
 import { actBattleRequest, getBattleRequest } from "../../api/battle-api";
 import { AppError } from "../../common/components/app-error";
 import { AppProgress } from "../../common/components/app-progress";
-import { routes } from "../../common/config";
 import { BattleSkills } from "./battle-skills";
 import { BattleSummaryModal } from "./battle-summary-modal";
 
 import styles from "./battle-page.module.scss";
 
-export const BattlePage = () => {
+interface BattlePageProps {
+    onExit: () => void;
+}
+
+export const BattlePage = (props: BattlePageProps) => {
     const getBattle = useApiRequest(getBattleRequest);
     const actBattle = useApiRequest(actBattleRequest);
-    const navigate = useNavigate();
     const logsWrapperRef = useRef<HTMLDivElement>(null);
 
     const user = actBattle.data?.user ?? getBattle.data?.user;
@@ -30,7 +31,7 @@ export const BattlePage = () => {
 
     useEffect(() => {
         if (notInBattle) {
-            navigate(routes.expedition);
+            props.onExit();
         }
     }, [notInBattle]);
 
@@ -106,7 +107,7 @@ export const BattlePage = () => {
 
                 <BattleSkills skills={user.skills ?? []} onAct={onAct} />
             </div>
-            {summary && <BattleSummaryModal summary={summary} />}
+            {summary && <BattleSummaryModal summary={summary} onExit={props.onExit} />}
         </div>
     );
 };

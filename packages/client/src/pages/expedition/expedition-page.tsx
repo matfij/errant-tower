@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { useApiRequest } from "../../api/api-utils";
 import { getExpeditionRequest } from "../../api/expedition-api";
 import { routes } from "../../common/config";
+import { BattlePage } from "../battle/battle-page";
 import { ExpeditionFloorCanvas } from "./expedition-floor-canvas";
 import { ExpeditionHub } from "./expedition-hub";
 import { ExpeditionPanel } from "./expedition-panel";
@@ -22,6 +23,7 @@ export const ExpeditionPage = () => {
     const [health, setHealth] = useState(0);
     const [mana, setMana] = useState(0);
     const [energy, setEnergy] = useState(0);
+    const [showBattle, setShowBattle] = useState(false);
     const [summary, setSummary] = useState<ExpeditionSummary | null>(null);
 
     const cameraX = position.x - viewport.width / 2;
@@ -44,7 +46,7 @@ export const ExpeditionPage = () => {
                 setSummary(response.summary);
             }
             if (response.battleId !== null) {
-                navigate(routes.battle);
+                setShowBattle(true);
                 return;
             }
             setPosition({
@@ -75,7 +77,7 @@ export const ExpeditionPage = () => {
             return;
         }
         if (getExpedition.data.battleId !== null) {
-            navigate(routes.battle);
+            setShowBattle(true);
             return;
         }
         setPosition({ x: getExpedition.data.x, y: getExpedition.data.y });
@@ -135,36 +137,41 @@ export const ExpeditionPage = () => {
     }, []);
 
     return (
-        <section>
-            <div ref={wrapperRef} className={styles.floorWrapper}>
-                <img
-                    className={styles.floorItem}
-                    src={`images/floors/${getExpedition.data?.floorImageUrl}`}
-                    style={{
-                        transform: `translate(${-cameraX}px, ${-cameraY}px)`,
-                    }}
-                />
-                <ExpeditionFloorCanvas
-                    tiles={getExpedition.data?.floorTiles ?? []}
-                    style={{
-                        transform: `translate(${-cameraX}px, ${-cameraY}px)`,
-                    }}
-                />
-                <div className={styles.userIcon} />
-            </div>
-            {getExpedition.data && (
-                <ExpeditionPanel
-                    initiative={initiative}
-                    maxInitiative={getExpedition.data.maxInitiative}
-                    health={health}
-                    maxHealth={getExpedition.data.statistics.maxHealthPoints}
-                    energy={energy}
-                    maxEnergy={getExpedition.data.statistics.maxEnergyPoints}
-                    mana={mana}
-                    maxMana={getExpedition.data.statistics.maxManaPoints}
-                />
+        <div className={styles.mainWrapper}>
+            {!showBattle && (
+                <div className={styles.contentWrapper}>
+                    <div ref={wrapperRef} className={styles.floorWrapper}>
+                        <img
+                            className={styles.floorItem}
+                            src={`images/floors/${getExpedition.data?.floorImageUrl}`}
+                            style={{
+                                transform: `translate(${-cameraX}px, ${-cameraY}px)`,
+                            }}
+                        />
+                        <ExpeditionFloorCanvas
+                            tiles={getExpedition.data?.floorTiles ?? []}
+                            style={{
+                                transform: `translate(${-cameraX}px, ${-cameraY}px)`,
+                            }}
+                        />
+                        <div className={styles.userIcon} />
+                    </div>
+                    {getExpedition.data && (
+                        <ExpeditionPanel
+                            initiative={initiative}
+                            maxInitiative={getExpedition.data.maxInitiative}
+                            health={health}
+                            maxHealth={getExpedition.data.statistics.maxHealthPoints}
+                            energy={energy}
+                            maxEnergy={getExpedition.data.statistics.maxEnergyPoints}
+                            mana={mana}
+                            maxMana={getExpedition.data.statistics.maxManaPoints}
+                        />
+                    )}
+                </div>
             )}
+            {showBattle && <BattlePage onExit={() => setShowBattle(false)} />}
             {summary && <ExpeditionSummaryModal summary={summary} />}
-        </section>
+        </div>
     );
 };

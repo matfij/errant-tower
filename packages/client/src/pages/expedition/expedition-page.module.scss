@@ -5,6 +5,25 @@
     overflow: hidden;
 }
 
+.mainWrapper {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.contentWrapper {
+    width: 100%;
+    max-width: 64rem;
+    margin: $spacing-2 auto;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+    flex-direction: column;
+}
+
 .floorWrapper {
     width: 90%;
     max-width: 64rem;

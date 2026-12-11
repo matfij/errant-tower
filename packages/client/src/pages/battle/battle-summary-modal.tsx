@@ -1,25 +1,19 @@
 import type { GetBattleResponse } from "@errant/shared";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
 
 import { AppItem } from "../../common/components/app-item";
 import { AppModal } from "../../common/components/app-modal";
-import { routes } from "../../common/config";
 import { noOp } from "../../common/utils";
 
 import styles from "./battle-summary-modal.module.scss";
 
 interface BattleSummaryModalProps {
     summary: NonNullable<GetBattleResponse["summary"]>;
+    onExit: () => void;
 }
 
 export const BattleSummaryModal = (props: BattleSummaryModalProps) => {
     const { t } = useTranslation();
-    const navigate = useNavigate();
-
-    const onReturn = () => {
-        navigate(routes.expedition);
-    };
 
     return (
         <AppModal onClose={noOp}>
@@ -51,7 +45,7 @@ export const BattleSummaryModal = (props: BattleSummaryModalProps) => {
                 )}
 
                 <div className={styles.actionWrapper}>
-                    <button type="button" className={styles.returnButton} onClick={onReturn}>
+                    <button type="button" className={styles.returnButton} onClick={props.onExit}>
                         {t("battle.backToExpedition")}
                     </button>
                 </div>
