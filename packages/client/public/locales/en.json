@@ -254,7 +254,6 @@
         "skillAlreadyLearned": "This skill is already at maximum level",
         "skillRequirementsNotMet": "Skill requirements are not met",
         "expeditionNotFound": "Expedition was not found",
-        "notEnoughStamina": "Not enough stamina",
         "expeditionInProgress": "An expedition is already in progress",
         "floorLocked": "That floor is locked",
         "expeditionNotStarted": "No expedition is in progress",
