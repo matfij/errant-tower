@@ -22,7 +22,6 @@ import type { ExpeditionRepository } from "./expedition-repository.ts";
 import type { ExpeditionSessionManager } from "./expedition-session.ts";
 
 export class ExpeditionService {
-    private readonly initialStamina = 3;
     private readonly baseInitiative = 200;
     private readonly baseAdrenaline = 0;
     private readonly failedItemKeepChance = 0.6;
@@ -49,7 +48,6 @@ export class ExpeditionService {
             username,
             unlockedFloor: FloorGuid.Floor1,
             unlockedDomain: FloorDomain.Dungeon,
-            stamina: this.initialStamina,
             isOngoing: false,
             currentFloor: FloorGuid.Floor1,
             initiative: 0,
@@ -98,9 +96,6 @@ export class ExpeditionService {
         battleStatistics: BattleStatistics,
     ): Promise<void> {
         const expedition = await this.readExpedition(userId);
-        if (expedition.stamina < 1) {
-            throw new HttpError("errors.notEnoughStamina");
-        }
         if (expedition.isOngoing) {
             throw new HttpError("errors.expeditionInProgress");
         }
@@ -118,7 +113,6 @@ export class ExpeditionService {
         expedition.battleId = null;
         expedition.gainedSilver = 0;
         expedition.gainedItems = [];
-        expedition.stamina -= 1;
         expedition.x = floor.startX;
         expedition.y = floor.startY;
         expedition.statistics = battleStatistics;
@@ -133,7 +127,6 @@ export class ExpeditionService {
             battleId: expedition.battleId,
             gainedSilver: expedition.gainedSilver,
             gainedItems: expedition.gainedItems,
-            stamina: expedition.stamina,
             x: expedition.x,
             y: expedition.y,
             statistics: expedition.statistics,
