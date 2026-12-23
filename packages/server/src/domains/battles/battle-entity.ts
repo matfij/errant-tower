@@ -12,6 +12,7 @@ export type BattleEntity = {
     id: string;
     userId: string;
     isFinished: boolean;
+    isBoss?: boolean;
     turnNumber: number;
     user: BattleCharacter;
     enemy: BattleCharacter;
