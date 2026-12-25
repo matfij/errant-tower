@@ -24,6 +24,7 @@ export class BattleService {
         userStatistics: BattleStatistics,
         skills: BattleSkill[],
         enemy: Enemy,
+        isBoss?: boolean,
     ): Promise<BattleEntity> {
         const existing = await this.battleRepository.readBy("userId", userId);
         if (existing !== null && !existing.isFinished) {
@@ -34,6 +35,7 @@ export class BattleService {
             id: existing?.id ?? UtilsService.newId(),
             userId,
             isFinished: false,
+            isBoss: isBoss,
             turnNumber: 0,
             logs: [],
             user: {

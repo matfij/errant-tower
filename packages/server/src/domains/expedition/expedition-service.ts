@@ -17,6 +17,7 @@ import { readFloorTiles } from "../floors/data/floor-tiles.ts";
 import type { Floor } from "../floors/floor-definition.ts";
 import { getAllFloors, getFloor } from "../floors/floor-registry.ts";
 import { getItem } from "../items/item-registry.ts";
+import { defineBattleStatistics } from "../statistics/statistics-utils.ts";
 import type { ExpeditionEntity, FloorTileInfo } from "./expedition-entity.ts";
 import type { ExpeditionRepository } from "./expedition-repository.ts";
 import type { ExpeditionSessionManager } from "./expedition-session.ts";
@@ -37,10 +38,6 @@ export class ExpeditionService {
         this.expeditionSessionManager = expeditionSessionManager;
     }
 
-    evictSession(userId: string): void {
-        this.expeditionSessionManager.remove(userId);
-    }
-
     async createInitial(userId: string, username: string): Promise<void> {
         const expedition: ExpeditionEntity = {
             id: UtilsService.newId(),
@@ -56,7 +53,7 @@ export class ExpeditionService {
             battleId: null,
             gainedSilver: 0,
             gainedItems: [],
-            statistics: null,
+            statistics: defineBattleStatistics({}),
             x: 0,
             y: 0,
             floorTiles: [],
@@ -105,33 +102,22 @@ export class ExpeditionService {
             throw new HttpError("errors.floorLocked");
         }
 
-        expedition.currentFloor = floor.guid;
-        expedition.isOngoing = true;
-        expedition.maxInitiative = this.baseInitiative;
-        expedition.initiative = this.baseInitiative;
-        expedition.adrenaline = this.baseAdrenaline;
-        expedition.battleId = null;
-        expedition.gainedSilver = 0;
-        expedition.gainedItems = [];
-        expedition.x = floor.startX;
-        expedition.y = floor.startY;
-        expedition.statistics = battleStatistics;
-        expedition.floorTiles = this.mapFloorTiles(floor, readFloorTiles(floor.tilesUrl));
-
         await this.expeditionRepository.update(expedition.id, {
-            currentFloor: expedition.currentFloor,
-            isOngoing: expedition.isOngoing,
-            maxInitiative: expedition.maxInitiative,
-            initiative: expedition.initiative,
-            adrenaline: expedition.adrenaline,
-            battleId: expedition.battleId,
-            gainedSilver: expedition.gainedSilver,
-            gainedItems: expedition.gainedItems,
-            x: expedition.x,
-            y: expedition.y,
-            statistics: expedition.statistics,
-            floorTiles: expedition.floorTiles,
+            currentFloor: floor.guid,
+            isOngoing: true,
+            maxInitiative: this.baseInitiative,
+            initiative: this.baseInitiative,
+            adrenaline: this.baseAdrenaline,
+            battleId: null,
+            gainedSilver: 0,
+            gainedItems: [],
+            x: floor.startX,
+            y: floor.startY,
+            statistics: battleStatistics,
+            floorTiles: this.mapFloorTiles(floor, readFloorTiles(floor.tilesUrl)),
+            bossGuid: floor.boss,
         });
+
         this.expeditionSessionManager.remove(userId);
     }
 
@@ -166,7 +152,7 @@ export class ExpeditionService {
         userStatistics: BattleStatistics,
     ): Promise<void> {
         const expedition = this.expeditionSessionManager.peek(userId) ?? (await this.readExpedition(userId));
-        if (!expedition.isOngoing || expedition.statistics === null) {
+        if (!expedition.isOngoing) {
             throw new HttpError("errors.expeditionNotStarted");
         }
         if (expedition.battleId === null) {
@@ -193,6 +179,8 @@ export class ExpeditionService {
             battleId: null,
             statistics,
         });
+
+        this.expeditionSessionManager.remove(userId);
     }
 
     async finishExpedition(
@@ -247,6 +235,8 @@ export class ExpeditionService {
                   }
                 : {}),
         });
+
+        this.expeditionSessionManager.remove(userId);
 
         return {
             isSuccess,

@@ -41,6 +41,20 @@ export class BattleOrchestrator {
                     result.summary.items,
                     result.user.statistics,
                 );
+                if (result.isBoss) {
+                    const summary = await this.expeditionService.finishExpedition(
+                        userId,
+                        true,
+                        true,
+                        result.user.statistics,
+                    );
+                    await this.equipmentService.awardItems(userId, summary.silver, summary.loot);
+                    await this.statisticsService.awardPoints(
+                        userId,
+                        summary.attributePoints,
+                        summary.skillPoints,
+                    );
+                }
             } else {
                 const summary = await this.expeditionService.finishExpedition(
                     userId,
@@ -55,10 +69,6 @@ export class BattleOrchestrator {
                     summary.skillPoints,
                 );
             }
-        }
-
-        if (result.isFinished) {
-            this.expeditionService.evictSession(userId);
         }
 
         return result;

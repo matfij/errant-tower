@@ -18,6 +18,7 @@ export type Floor = {
     startX: number;
     startY: number;
     tiles: FloorTile[];
+    boss?: EnemyGuid;
 };
 
 export type FloorEnemy = {

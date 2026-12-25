@@ -65,11 +65,17 @@ export enum MoveDirection {
     Down = 2,
     Left = 3,
     Right = 4,
+    Confirm = 5,
+    Cancel = 6,
 }
 
-export type ExpeditionLoot = {
-    item: Item;
-    quantity: number;
+export type MoveResult = {
+    x: number;
+    y: number;
+    initiative: number;
+    battleId: string | null;
+    summary: ExpeditionSummary | null;
+    confirmation: MoveConfirmation | null;
 };
 
 export type ExpeditionSummary = {
@@ -81,12 +87,14 @@ export type ExpeditionSummary = {
     skillPoints: number;
 };
 
-export type MoveResult = {
-    x: number;
-    y: number;
-    initiative: number;
-    battleId: string | null;
-    summary: ExpeditionSummary | null;
+export type ExpeditionLoot = {
+    item: Item;
+    quantity: number;
+};
+
+export type MoveConfirmation = {
+    isFinish: boolean;
+    isBoss: boolean;
 };
 
 export type MoveMessage = {

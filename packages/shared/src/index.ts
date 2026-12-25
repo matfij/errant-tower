@@ -72,6 +72,7 @@ export type {
     MoveMessage,
     MoveResult,
     MoveReply,
+    MoveConfirmation,
     StartExpeditionRequest,
 } from "./expedition.ts";
 export { FloorDomain, FloorGuid, FloorTileType, MoveDirection } from "./expedition.ts";

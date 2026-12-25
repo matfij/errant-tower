@@ -16,10 +16,11 @@ export type ExpeditionEntity = {
     battleId: string | null;
     gainedSilver: number;
     gainedItems: GainedItem[];
-    statistics: BattleStatistics | null;
+    statistics: BattleStatistics;
     x: number;
     y: number;
     floorTiles: FloorTileInfo[];
+    bossGuid?: EnemyGuid;
 };
 
 export type FloorTileInfo = {
