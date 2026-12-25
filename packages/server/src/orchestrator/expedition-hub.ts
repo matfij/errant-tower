@@ -137,7 +137,9 @@ const isMoveDirection = (value: unknown): value is MoveDirection => {
         value === MoveDirection.Up ||
         value === MoveDirection.Down ||
         value === MoveDirection.Left ||
-        value === MoveDirection.Right
+        value === MoveDirection.Right ||
+        value === MoveDirection.Cancel ||
+        value === MoveDirection.Confirm
     );
 };
 

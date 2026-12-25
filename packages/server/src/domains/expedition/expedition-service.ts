@@ -38,10 +38,6 @@ export class ExpeditionService {
         this.expeditionSessionManager = expeditionSessionManager;
     }
 
-    evictSession(userId: string): void {
-        this.expeditionSessionManager.remove(userId);
-    }
-
     async createInitial(userId: string, username: string): Promise<void> {
         const expedition: ExpeditionEntity = {
             id: UtilsService.newId(),
@@ -121,6 +117,7 @@ export class ExpeditionService {
             floorTiles: this.mapFloorTiles(floor, readFloorTiles(floor.tilesUrl)),
             bossGuid: floor.boss,
         });
+
         this.expeditionSessionManager.remove(userId);
     }
 
@@ -182,6 +179,8 @@ export class ExpeditionService {
             battleId: null,
             statistics,
         });
+
+        this.expeditionSessionManager.remove(userId);
     }
 
     async finishExpedition(
@@ -236,6 +235,8 @@ export class ExpeditionService {
                   }
                 : {}),
         });
+
+        this.expeditionSessionManager.remove(userId);
 
         return {
             isSuccess,

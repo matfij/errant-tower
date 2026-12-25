@@ -1,12 +1,12 @@
 import {
     FloorTileType,
+    MoveConfirmation,
     MoveDirection,
     type BattleSkill,
     type BattleStatistics,
     type MoveResult,
 } from "@errant/shared";
 
-import { MoveConfirmation } from "../../../shared/src/expedition.ts";
 import { HttpError } from "../common/http/errors.ts";
 import { UtilsService } from "../common/utils-service.ts";
 import { transactional } from "../db/transaction-service.ts";
@@ -146,7 +146,7 @@ export class ExpeditionMoveOrchestrator {
                 } else {
                     expedition.x = newX;
                     expedition.y = newY;
-                    confirmation.isBoss = expedition.bossGuid !== null;
+                    confirmation.isBoss = UtilsService.isNotNull(expedition.bossGuid);
                     confirmation.isFinish = true;
                 }
             case FloorTileType.NPC:

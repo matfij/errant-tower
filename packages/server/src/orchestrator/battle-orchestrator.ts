@@ -34,20 +34,6 @@ export class BattleOrchestrator {
         const result = await this.battleService.act(userId, request.skillGuid, request.wait, request.escape);
 
         if (result.isFinished && result.summary) {
-            if (result.isBoss && result.summary.victory) {
-                const summary = await this.expeditionService.finishExpedition(
-                    userId,
-                    false,
-                    false,
-                    result.user.statistics,
-                );
-                await this.equipmentService.awardItems(userId, summary.silver, summary.loot);
-                await this.statisticsService.awardPoints(
-                    userId,
-                    summary.attributePoints,
-                    summary.skillPoints,
-                );
-            }
             if (result.summary.victory) {
                 await this.expeditionService.completeBattle(
                     userId,
@@ -55,6 +41,20 @@ export class BattleOrchestrator {
                     result.summary.items,
                     result.user.statistics,
                 );
+                if (result.isBoss) {
+                    const summary = await this.expeditionService.finishExpedition(
+                        userId,
+                        true,
+                        true,
+                        result.user.statistics,
+                    );
+                    await this.equipmentService.awardItems(userId, summary.silver, summary.loot);
+                    await this.statisticsService.awardPoints(
+                        userId,
+                        summary.attributePoints,
+                        summary.skillPoints,
+                    );
+                }
             } else {
                 const summary = await this.expeditionService.finishExpedition(
                     userId,
@@ -69,10 +69,6 @@ export class BattleOrchestrator {
                     summary.skillPoints,
                 );
             }
-        }
-
-        if (result.isFinished || (result.isBoss && result.summary?.victory)) {
-            this.expeditionService.evictSession(userId);
         }
 
         return result;
