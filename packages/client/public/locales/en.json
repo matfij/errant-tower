@@ -9,6 +9,8 @@
         "explore": "Explore",
         "crafting": "Crafting",
         "close": "Close",
+        "cancel": "Cancel",
+        "confirm": "Confirm",
         "empty": "-",
         "plus": "+"
     },
@@ -49,7 +51,15 @@
         "loot": "Loot",
         "attributePoints": "Attribute points",
         "skillPoints": "Skill points",
-        "exit": "Exit"
+        "exit": "Exit",
+        "confirmTitle": "Are you sure?",
+        "confirmDescription": "Do you want to proceed?",
+        "confirmBossTitle": "Boss ahead",
+        "confirmBossDescription": "A floor boss guards the exit. Proceeding will start the boss battle.",
+        "confirmBossAction": "Fight boss",
+        "confirmFinishTitle": "Finish expedition",
+        "confirmFinishDescription": "You have reached the floor exit. Finish the expedition and claim your rewards?",
+        "confirmFinishAction": "Finish"
     },
     "equipment": {
         "equipped": "Equipped",

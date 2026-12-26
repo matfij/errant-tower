@@ -1,8 +1,8 @@
-import { MoveDirection, type MoveReply } from "@errant/shared";
+import { MoveDirection, type MoveResult } from "@errant/shared";
 
 import { appConfig } from "../../common/config";
 
-type MovedHandler = (message: MoveReply) => void;
+type MovedHandler = (message: MoveResult) => void;
 type ReconnectHandler = () => void;
 
 export class ExpeditionHub {
@@ -18,19 +18,26 @@ export class ExpeditionHub {
 
     static disconnect(): void {
         ExpeditionHub.clearReconnect();
+        ExpeditionHub.hasConnected = false;
         const socket = ExpeditionHub.socket;
         ExpeditionHub.socket = null;
-        if (socket !== null && socket.readyState !== WebSocket.CLOSED) {
+        if (socket === null) {
+            return;
+        }
+        if (socket.readyState === WebSocket.CONNECTING) {
+            socket.addEventListener("open", () => socket.close(), { once: true });
+        } else if (socket.readyState === WebSocket.OPEN) {
             socket.close();
         }
     }
 
-    static move(direction: MoveDirection): void {
+    static move(direction: MoveDirection): boolean {
         if (ExpeditionHub.socket === null || ExpeditionHub.socket.readyState !== WebSocket.OPEN) {
-            return;
+            return false;
         }
         const message = { type: "move", direction };
         ExpeditionHub.socket.send(JSON.stringify(message));
+        return true;
     }
 
     static onUserMoved(handler: MovedHandler): void {
@@ -113,7 +120,7 @@ export class ExpeditionHub {
         return url.toString();
     }
 
-    private static readMoved(data: unknown): MoveReply | null {
+    private static readMoved(data: unknown): MoveResult | null {
         if (typeof data !== "string") {
             return null;
         }
@@ -128,10 +135,16 @@ export class ExpeditionHub {
             return null;
         }
 
-        const message = parsed as MoveReply;
-        if (message.type !== "moved") {
+        const candidate = parsed as Record<string, unknown>;
+        if (
+            candidate.type === "error" ||
+            typeof candidate.x !== "number" ||
+            typeof candidate.y !== "number" ||
+            typeof candidate.initiative !== "number"
+        ) {
             return null;
         }
-        return message;
+
+        return parsed as MoveResult;
     }
 }

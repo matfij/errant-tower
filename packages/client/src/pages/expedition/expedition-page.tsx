@@ -1,4 +1,9 @@
-import { MoveDirection, type ExpeditionSummary, type MoveReply } from "@errant/shared";
+import {
+    MoveDirection,
+    type ExpeditionSummary,
+    type MoveConfirmation,
+    type MoveResult,
+} from "@errant/shared";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -6,6 +11,7 @@ import { useApiRequest } from "../../api/api-utils";
 import { getExpeditionRequest } from "../../api/expedition-api";
 import { routes } from "../../common/config";
 import { BattlePage, type BattleExitStats } from "../battle/battle-page";
+import { ExpeditionConfirmationModal } from "./expedition-confirmation-modal";
 import { ExpeditionFloorCanvas } from "./expedition-floor-canvas";
 import { ExpeditionHub } from "./expedition-hub";
 import { ExpeditionPanel } from "./expedition-panel";
@@ -24,6 +30,7 @@ export const ExpeditionPage = () => {
     const [mana, setMana] = useState(0);
     const [energy, setEnergy] = useState(0);
     const [showBattle, setShowBattle] = useState(false);
+    const [confirmation, setConfirmation] = useState<MoveConfirmation | null>(null);
     const [summary, setSummary] = useState<ExpeditionSummary | null>(null);
 
     const cameraX = position.x - viewport.width / 2;
@@ -34,20 +41,28 @@ export const ExpeditionPage = () => {
     }, []);
 
     useEffect(() => {
-        if (getExpedition.errors?.map((error) => error.key).includes("errors.expeditionNotStarted")) {
+        if (
+            summary === null &&
+            getExpedition.errors?.map((error) => error.key).includes("errors.expeditionNotStarted")
+        ) {
             navigate(routes.explore);
         }
-    }, [getExpedition.errors]);
+    }, [getExpedition.errors, summary]);
 
     useEffect(() => {
         ExpeditionHub.connect();
-        const updatePosition = (response: MoveReply) => {
+        const updatePosition = (response: MoveResult) => {
             if (response.summary) {
+                setConfirmation(null);
                 setSummary(response.summary);
-            }
-            if (response.battleId !== null) {
-                setShowBattle(true);
+                ExpeditionHub.disconnect();
                 return;
+            }
+            if (response.battleId) {
+                setConfirmation(null);
+                setShowBattle(true);
+            } else {
+                setConfirmation(response.confirmation ?? null);
             }
             setPosition({
                 x: response.x,
@@ -78,8 +93,8 @@ export const ExpeditionPage = () => {
         }
         if (getExpedition.data.battleId !== null) {
             setShowBattle(true);
-            return;
         }
+        setConfirmation(getExpedition.data.inConfirmation ?? null);
         setPosition({ x: getExpedition.data.x, y: getExpedition.data.y });
         setInitiative(getExpedition.data.initiative);
         setHealth(getExpedition.data.statistics.healthPoints);
@@ -103,9 +118,27 @@ export const ExpeditionPage = () => {
         };
     }, [showBattle]);
 
+    const onConfirm = () => {
+        if (ExpeditionHub.move(MoveDirection.Confirm)) {
+            setConfirmation(null);
+        }
+    };
+
+    const onCancel = () => {
+        if (ExpeditionHub.move(MoveDirection.Cancel)) {
+            setConfirmation(null);
+        }
+    };
+
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
-            if (showBattle) {
+            if (showBattle || summary !== null) {
+                return;
+            }
+            if (confirmation) {
+                if (event.key === "Escape") {
+                    onCancel();
+                }
                 return;
             }
             if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
@@ -137,7 +170,7 @@ export const ExpeditionPage = () => {
         return () => {
             window.removeEventListener("keydown", onKeyDown);
         };
-    }, [showBattle]);
+    }, [showBattle, confirmation, summary]);
 
     const onExit = (stats?: BattleExitStats) => {
         setShowBattle(false);
@@ -146,9 +179,7 @@ export const ExpeditionPage = () => {
             setMana(stats.manaPoints);
             setEnergy(stats.energyPoints);
         }
-        if (!getExpedition.data || getExpedition.data.battleId !== null || !stats) {
-            void getExpedition.call();
-        }
+        void getExpedition.call();
     };
 
     return (
@@ -187,6 +218,13 @@ export const ExpeditionPage = () => {
             )}
             {showBattle && <BattlePage onExit={onExit} />}
             {summary && <ExpeditionSummaryModal summary={summary} />}
+            {confirmation && (
+                <ExpeditionConfirmationModal
+                    confirmation={confirmation}
+                    onConfirm={onConfirm}
+                    onCancel={onCancel}
+                />
+            )}
         </div>
     );
 };

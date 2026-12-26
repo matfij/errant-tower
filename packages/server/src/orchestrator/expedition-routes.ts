@@ -81,6 +81,7 @@ const toExpeditionResponse = (expedition: GetExpeditionResponse): GetExpeditionR
         x: expedition.x,
         y: expedition.y,
         floorTiles: expedition.floorTiles.map(toFloorTileResponse),
+        inConfirmation: expedition.inConfirmation,
     };
 };
 
