@@ -62,7 +62,7 @@ export const ExpeditionPage = () => {
                 setConfirmation(null);
                 setShowBattle(true);
             } else {
-                setConfirmation(response.confirmation);
+                setConfirmation(response.confirmation ?? null);
             }
             setPosition({
                 x: response.x,
@@ -94,7 +94,7 @@ export const ExpeditionPage = () => {
         if (getExpedition.data.battleId !== null) {
             setShowBattle(true);
         }
-        setConfirmation(getExpedition.data.inConfirmation);
+        setConfirmation(getExpedition.data.inConfirmation ?? null);
         setPosition({ x: getExpedition.data.x, y: getExpedition.data.y });
         setInitiative(getExpedition.data.initiative);
         setHealth(getExpedition.data.statistics.healthPoints);
@@ -135,7 +135,7 @@ export const ExpeditionPage = () => {
             if (showBattle || summary !== null) {
                 return;
             }
-            if (confirmation !== null) {
+            if (confirmation) {
                 if (event.key === "Escape") {
                     onCancel();
                 }

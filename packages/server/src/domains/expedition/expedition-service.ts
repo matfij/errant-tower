@@ -118,6 +118,7 @@ export class ExpeditionService {
             statistics: battleStatistics,
             floorTiles: this.mapFloorTiles(floor, readFloorTiles(floor.tilesUrl)),
             bossGuid: floor.boss,
+            inConfirmation: null,
         });
 
         this.expeditionSessionManager.remove(userId);
@@ -133,6 +134,7 @@ export class ExpeditionService {
 
         return {
             ...expedition,
+            inConfirmation: expedition.inConfirmation ?? null,
             floorGuid: floor.guid,
             floorImageUrl: floor.imageUrl,
             floorTiles: expedition.floorTiles.map((tile) => ({
@@ -218,6 +220,7 @@ export class ExpeditionService {
         await this.expeditionRepository.update(expedition.id, {
             isOngoing: false,
             battleId: null,
+            inConfirmation: null,
             x: expedition.x,
             y: expedition.y,
             initiative: expedition.initiative,

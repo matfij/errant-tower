@@ -21,7 +21,12 @@ export class ExpeditionHub {
         ExpeditionHub.hasConnected = false;
         const socket = ExpeditionHub.socket;
         ExpeditionHub.socket = null;
-        if (socket !== null && socket.readyState !== WebSocket.CLOSED) {
+        if (socket === null) {
+            return;
+        }
+        if (socket.readyState === WebSocket.CONNECTING) {
+            socket.addEventListener("open", () => socket.close(), { once: true });
+        } else if (socket.readyState === WebSocket.OPEN) {
             socket.close();
         }
     }
