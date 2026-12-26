@@ -82,6 +82,7 @@ export class ExpeditionMoveOrchestrator {
         let newY = expedition.y;
 
         if (direction === MoveDirection.Cancel || expedition.battleId !== null) {
+            expedition.inConfirmation = null;
             return this.holdPosition(expedition);
         }
         if (expedition.initiative <= 0) {
@@ -148,6 +149,7 @@ export class ExpeditionMoveOrchestrator {
                     expedition.y = newY;
                     confirmation.isBoss = UtilsService.isNotNull(expedition.bossGuid);
                     confirmation.isFinish = true;
+                    expedition.inConfirmation = confirmation;
                 }
             case FloorTileType.NPC:
                 break;
@@ -159,7 +161,7 @@ export class ExpeditionMoveOrchestrator {
             initiative: expedition.initiative,
             battleId: expedition.battleId,
             summary: null,
-            confirmation: confirmation,
+            confirmation: expedition.inConfirmation,
         };
     }
 

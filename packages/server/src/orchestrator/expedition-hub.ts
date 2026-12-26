@@ -1,4 +1,4 @@
-import { MoveDirection, type ExpeditionErrorMessage, type MoveReply } from "@errant/shared";
+import { MoveDirection, type ExpeditionErrorMessage, type MoveResult } from "@errant/shared";
 import type { WebSocket } from "@fastify/websocket";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 
@@ -75,7 +75,7 @@ export class ExpeditionHub {
 
         try {
             const result = await this.expeditionMoveService.move(userId, command.direction);
-            this.send(socket, { type: "moved", ...result });
+            this.send(socket, result);
         } catch (error: unknown) {
             LogService.error({ err: error, userId }, "Move failed");
             const key = error instanceof HttpError ? error.message : "errors.expeditionMoveFailed";
@@ -96,7 +96,7 @@ export class ExpeditionHub {
         return typeof origin === "string" && this.corsOrigins.includes(origin);
     }
 
-    private send(socket: WebSocket, message: MoveReply | ExpeditionErrorMessage): void {
+    private send(socket: WebSocket, message: MoveResult | ExpeditionErrorMessage): void {
         if (socket.readyState !== socket.OPEN) {
             return;
         }

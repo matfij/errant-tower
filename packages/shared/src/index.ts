@@ -71,7 +71,6 @@ export type {
     GetFloorsResponse,
     MoveMessage,
     MoveResult,
-    MoveReply,
     MoveConfirmation,
     StartExpeditionRequest,
 } from "./expedition.ts";

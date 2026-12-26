@@ -57,6 +57,8 @@ export class ExpeditionService {
             x: 0,
             y: 0,
             floorTiles: [],
+            bossGuid: null,
+            inConfirmation: null,
         };
         await this.expeditionRepository.create(expedition);
     }
@@ -128,15 +130,11 @@ export class ExpeditionService {
         }
 
         const floor = getFloor(expedition.currentFloor);
+
         return {
-            floorGuid: expedition.currentFloor,
+            ...expedition,
+            floorGuid: floor.guid,
             floorImageUrl: floor.imageUrl,
-            battleId: expedition.battleId,
-            maxInitiative: expedition.maxInitiative,
-            initiative: expedition.initiative,
-            statistics: expedition.statistics,
-            x: expedition.x,
-            y: expedition.y,
             floorTiles: expedition.floorTiles.map((tile) => ({
                 x: tile.x,
                 y: tile.y,
