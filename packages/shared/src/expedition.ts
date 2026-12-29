@@ -58,9 +58,10 @@ export type GetExpeditionResponse = {
     x: number;
     y: number;
     floorTiles: FloorTile[];
+    inConfirmation: MoveConfirmation | null;
 };
 
-export enum MoveDirection {
+export enum MoveCommand {
     Up = 1,
     Down = 2,
     Left = 3,
@@ -98,17 +99,7 @@ export type MoveConfirmation = {
 };
 
 export type MoveMessage = {
-    type: "move";
-    direction: MoveDirection;
-};
-
-export type MoveReply = {
-    type: "moved";
-    x: number;
-    y: number;
-    initiative: number;
-    battleId: string | null;
-    summary: ExpeditionSummary | null;
+    command: MoveCommand;
 };
 
 export type ExpeditionErrorMessage = {

@@ -1,4 +1,11 @@
-import type { BattleStatistics, FloorDomain, FloorGuid, FloorTileType, ItemGuid } from "@errant/shared";
+import type {
+    BattleStatistics,
+    FloorDomain,
+    FloorGuid,
+    FloorTileType,
+    ItemGuid,
+    MoveConfirmation,
+} from "@errant/shared";
 
 import type { EnemyGuid } from "../enemies/enemy-definition.ts";
 
@@ -20,7 +27,8 @@ export type ExpeditionEntity = {
     x: number;
     y: number;
     floorTiles: FloorTileInfo[];
-    bossGuid?: EnemyGuid;
+    bossGuid: EnemyGuid | null;
+    inConfirmation: MoveConfirmation | null;
 };
 
 export type FloorTileInfo = {

@@ -1,7 +1,6 @@
 import {
     FloorTileType,
-    MoveConfirmation,
-    MoveDirection,
+    MoveCommand,
     type BattleSkill,
     type BattleStatistics,
     type MoveResult,
@@ -49,8 +48,8 @@ export class ExpeditionMoveOrchestrator {
         this.battleService = battleService;
     }
 
-    async move(userId: string, direction: MoveDirection): Promise<MoveResult> {
-        return this.enqueue(userId, () => this.applyMove(userId, direction));
+    async move(userId: string, command: MoveCommand): Promise<MoveResult> {
+        return this.enqueue(userId, () => this.applyMove(userId, command));
     }
 
     async disconnect(userId: string): Promise<void> {
@@ -76,43 +75,42 @@ export class ExpeditionMoveOrchestrator {
         return run;
     }
 
-    private async applyMove(userId: string, direction: MoveDirection): Promise<MoveResult> {
+    private async applyMove(userId: string, command: MoveCommand): Promise<MoveResult> {
         const expedition = await this.expeditionSessionManager.create(userId);
         let newX = expedition.x;
         let newY = expedition.y;
 
-        if (direction === MoveDirection.Cancel || expedition.battleId !== null) {
+        if (command === MoveCommand.Cancel || expedition.battleId !== null) {
+            expedition.inConfirmation = null;
             return this.holdPosition(expedition);
         }
         if (expedition.initiative <= 0) {
             return this.finish(false, false, expedition);
         }
 
-        switch (direction) {
-            case MoveDirection.Up:
+        switch (command) {
+            case MoveCommand.Up:
                 newY -= this.moveSpeed;
                 break;
-            case MoveDirection.Down:
+            case MoveCommand.Down:
                 newY += this.moveSpeed;
                 break;
-            case MoveDirection.Left:
+            case MoveCommand.Left:
                 newX -= this.moveSpeed;
                 break;
-            case MoveDirection.Right:
+            case MoveCommand.Right:
                 newX += this.moveSpeed;
                 break;
-            case MoveDirection.Confirm:
+            case MoveCommand.Confirm:
                 break;
             default:
-                throw new HttpError("errors.invalidMoveDirection");
+                throw new HttpError("errors.invalidMoveCommand");
         }
 
         const newTile = expedition.floorTiles.find((tile) => tile.x === newX && tile.y === newY) ?? null;
         if (newTile === null) {
             return this.holdPosition(expedition);
         }
-
-        const confirmation: MoveConfirmation = { isBoss: false, isFinish: false };
 
         switch (newTile.type) {
             case FloorTileType.Wall:
@@ -136,9 +134,9 @@ export class ExpeditionMoveOrchestrator {
             case FloorTileType.Start:
                 return this.finish(true, false, expedition);
             case FloorTileType.Finish:
-                if (direction === MoveDirection.Confirm && !expedition.bossGuid) {
+                if (command === MoveCommand.Confirm && !expedition.bossGuid) {
                     return this.finish(true, true, expedition);
-                } else if (direction === MoveDirection.Confirm && expedition.bossGuid) {
+                } else if (command === MoveCommand.Confirm && expedition.bossGuid) {
                     const boss = getEnemy(expedition.bossGuid);
                     const skills = await this.skillsService.getActiveSkills(expedition.userId);
                     await this.startBattle(expedition, expedition.statistics, skills, boss, true);
@@ -146,8 +144,11 @@ export class ExpeditionMoveOrchestrator {
                 } else {
                     expedition.x = newX;
                     expedition.y = newY;
-                    confirmation.isBoss = UtilsService.isNotNull(expedition.bossGuid);
-                    confirmation.isFinish = true;
+                    expedition.inConfirmation = {
+                        isFinish: true,
+                        isBoss: UtilsService.isNotNull(expedition.bossGuid),
+                    };
+                    await this.expeditionSessionManager.persist(expedition.userId);
                 }
             case FloorTileType.NPC:
                 break;
@@ -159,7 +160,7 @@ export class ExpeditionMoveOrchestrator {
             initiative: expedition.initiative,
             battleId: expedition.battleId,
             summary: null,
-            confirmation: confirmation,
+            confirmation: expedition.inConfirmation,
         };
     }
 

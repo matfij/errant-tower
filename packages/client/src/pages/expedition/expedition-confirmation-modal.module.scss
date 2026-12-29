@@ -1,0 +1,60 @@
+@use "../../common/styles/mixins.scss" as *;
+@use "../../common/styles/variables.scss" as *;
+
+.confirmationWrapper {
+    padding: $spacing-2;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-3;
+}
+
+.title {
+    margin: 0;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.bossTitle {
+    color: $color-red-300;
+}
+
+.finishTitle {
+    color: $color-accent-300;
+}
+
+.divider {
+    @include primaryDivider;
+    margin: 0 auto;
+}
+
+.messageBox {
+    padding: $spacing-3;
+    background: rgba($color-light-400, 0.1);
+    border: 1px solid rgba($color-light-100, 0.1);
+    border-radius: $radius-sm;
+}
+
+.description {
+    margin: 0;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.5;
+    color: $color-light-300;
+}
+
+.actionWrapper {
+    margin-top: $spacing-2;
+    display: flex;
+    justify-content: flex-end;
+    gap: $spacing-3;
+}
+
+.confirmButton {
+    @include primaryButton;
+}
+
+.cancelButton {
+    @include secondaryButton;
+}

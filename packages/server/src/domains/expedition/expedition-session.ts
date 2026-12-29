@@ -41,17 +41,7 @@ export class ExpeditionSessionManager {
         if (expedition === null) {
             return;
         }
-        await this.expeditionRepository.update(expedition.id, {
-            x: expedition.x,
-            y: expedition.y,
-            initiative: expedition.initiative,
-            adrenaline: expedition.adrenaline,
-            battleId: expedition.battleId,
-            gainedSilver: expedition.gainedSilver,
-            gainedItems: expedition.gainedItems,
-            statistics: expedition.statistics,
-            floorTiles: expedition.floorTiles,
-        });
+        await this.expeditionRepository.replace(expedition);
     }
 
     remove(userId: string): void {
