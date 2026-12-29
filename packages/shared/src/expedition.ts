@@ -61,7 +61,7 @@ export type GetExpeditionResponse = {
     inConfirmation: MoveConfirmation | null;
 };
 
-export enum MoveDirection {
+export enum MoveCommand {
     Up = 1,
     Down = 2,
     Left = 3,
@@ -99,8 +99,7 @@ export type MoveConfirmation = {
 };
 
 export type MoveMessage = {
-    type: "move";
-    direction: MoveDirection;
+    command: MoveCommand;
 };
 
 export type ExpeditionErrorMessage = {

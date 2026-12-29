@@ -1,4 +1,4 @@
-import { MoveDirection, type MoveResult } from "@errant/shared";
+import { MoveCommand, type MoveResult } from "@errant/shared";
 
 import { appConfig } from "../../common/config";
 
@@ -31,12 +31,11 @@ export class ExpeditionHub {
         }
     }
 
-    static move(direction: MoveDirection): boolean {
+    static act(command: MoveCommand): boolean {
         if (ExpeditionHub.socket === null || ExpeditionHub.socket.readyState !== WebSocket.OPEN) {
             return false;
         }
-        const message = { type: "move", direction };
-        ExpeditionHub.socket.send(JSON.stringify(message));
+        ExpeditionHub.socket.send(JSON.stringify({ command }));
         return true;
     }
 

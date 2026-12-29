@@ -1,9 +1,4 @@
-import {
-    MoveDirection,
-    type ExpeditionSummary,
-    type MoveConfirmation,
-    type MoveResult,
-} from "@errant/shared";
+import { MoveCommand, type ExpeditionSummary, type MoveConfirmation, type MoveResult } from "@errant/shared";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -119,15 +114,11 @@ export const ExpeditionPage = () => {
     }, [showBattle]);
 
     const onConfirm = () => {
-        if (ExpeditionHub.move(MoveDirection.Confirm)) {
-            setConfirmation(null);
-        }
+        ExpeditionHub.act(MoveCommand.Confirm);
     };
 
     const onCancel = () => {
-        if (ExpeditionHub.move(MoveDirection.Cancel)) {
-            setConfirmation(null);
-        }
+        ExpeditionHub.act(MoveCommand.Cancel);
     };
 
     useEffect(() => {
@@ -148,19 +139,19 @@ export const ExpeditionPage = () => {
             switch (event.key) {
                 case "ArrowUp":
                 case "w":
-                    ExpeditionHub.move(MoveDirection.Up);
+                    ExpeditionHub.act(MoveCommand.Up);
                     break;
                 case "ArrowDown":
                 case "s":
-                    ExpeditionHub.move(MoveDirection.Down);
+                    ExpeditionHub.act(MoveCommand.Down);
                     break;
                 case "ArrowLeft":
                 case "a":
-                    ExpeditionHub.move(MoveDirection.Left);
+                    ExpeditionHub.act(MoveCommand.Left);
                     break;
                 case "ArrowRight":
                 case "d":
-                    ExpeditionHub.move(MoveDirection.Right);
+                    ExpeditionHub.act(MoveCommand.Right);
                     break;
             }
         };

@@ -1,4 +1,4 @@
-import { MoveDirection, type ExpeditionErrorMessage, type MoveResult } from "@errant/shared";
+import { MoveCommand, type ExpeditionErrorMessage, type MoveResult } from "@errant/shared";
 import type { WebSocket } from "@fastify/websocket";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 
@@ -6,6 +6,8 @@ import { HttpError } from "../common/http/errors.ts";
 import { LogService } from "../common/log.ts";
 import { AuthSessionService } from "./auth-session-service.ts";
 import type { ExpeditionMoveOrchestrator } from "./expedition-move-orchestrator.ts";
+
+type MoveRequest = { ok: true; command: MoveCommand } | { ok: false; key: string };
 
 export class ExpeditionHub {
     private readonly expeditionMoveService: ExpeditionMoveOrchestrator;
@@ -67,14 +69,14 @@ export class ExpeditionHub {
             return;
         }
 
-        const command = readMoveCommand(data);
+        const command = this.readMoveCommand(data);
         if (!command.ok) {
             this.send(socket, { type: "error", key: command.key });
             return;
         }
 
         try {
-            const result = await this.expeditionMoveService.move(userId, command.direction);
+            const result = await this.expeditionMoveService.move(userId, command.command);
             this.send(socket, result);
         } catch (error: unknown) {
             LogService.error({ err: error, userId }, "Move failed");
@@ -102,59 +104,54 @@ export class ExpeditionHub {
         }
         socket.send(JSON.stringify(message));
     }
+
+    private readMoveCommand(data: unknown): MoveRequest {
+        const text = this.readText(data);
+        if (text === null) {
+            return { ok: false, key: "errors.validation" };
+        }
+
+        let parsed: unknown;
+        try {
+            parsed = JSON.parse(text);
+        } catch {
+            return { ok: false, key: "errors.validation" };
+        }
+        if (parsed === null || typeof parsed !== "object") {
+            return { ok: false, key: "errors.validation" };
+        }
+
+        const message = parsed as Record<string, unknown>;
+        if (!this.isMoveCommand(message.command)) {
+            return { ok: false, key: "errors.invalidMoveCommand" };
+        }
+        return { ok: true, command: message.command };
+    }
+
+    private isMoveCommand(value: unknown): value is MoveCommand {
+        return (
+            value === MoveCommand.Up ||
+            value === MoveCommand.Down ||
+            value === MoveCommand.Left ||
+            value === MoveCommand.Right ||
+            value === MoveCommand.Cancel ||
+            value === MoveCommand.Confirm
+        );
+    }
+
+    private readText(data: unknown): string | null {
+        if (typeof data === "string") {
+            return data;
+        }
+        if (Buffer.isBuffer(data)) {
+            return data.toString("utf8");
+        }
+        if (data instanceof ArrayBuffer) {
+            return Buffer.from(data).toString("utf8");
+        }
+        if (Array.isArray(data) && data.every((item) => Buffer.isBuffer(item))) {
+            return Buffer.concat(data).toString("utf8");
+        }
+        return null;
+    }
 }
-
-type MoveCommand = { ok: true; direction: MoveDirection } | { ok: false; key: string };
-
-const readMoveCommand = (data: unknown): MoveCommand => {
-    const text = readText(data);
-    if (text === null) {
-        return { ok: false, key: "errors.validation" };
-    }
-
-    let parsed: unknown;
-    try {
-        parsed = JSON.parse(text);
-    } catch {
-        return { ok: false, key: "errors.validation" };
-    }
-    if (parsed === null || typeof parsed !== "object") {
-        return { ok: false, key: "errors.validation" };
-    }
-
-    const message = parsed as Record<string, unknown>;
-    if (message.type !== "move") {
-        return { ok: false, key: "errors.validation" };
-    }
-    if (!isMoveDirection(message.direction)) {
-        return { ok: false, key: "errors.invalidMoveDirection" };
-    }
-    return { ok: true, direction: message.direction };
-};
-
-const isMoveDirection = (value: unknown): value is MoveDirection => {
-    return (
-        value === MoveDirection.Up ||
-        value === MoveDirection.Down ||
-        value === MoveDirection.Left ||
-        value === MoveDirection.Right ||
-        value === MoveDirection.Cancel ||
-        value === MoveDirection.Confirm
-    );
-};
-
-const readText = (data: unknown): string | null => {
-    if (typeof data === "string") {
-        return data;
-    }
-    if (Buffer.isBuffer(data)) {
-        return data.toString("utf8");
-    }
-    if (data instanceof ArrayBuffer) {
-        return Buffer.from(data).toString("utf8");
-    }
-    if (Array.isArray(data) && data.every((item) => Buffer.isBuffer(item))) {
-        return Buffer.concat(data).toString("utf8");
-    }
-    return null;
-};
